@@ -1,8 +1,10 @@
+﻿import Footer from './components/Footer'
+import Navbar from './components/Navbar'
+import Button from './components/Button'
+
 function App() {
   return (
-    <div>
-      <h1>Bridge-Web1</h1>
-    </div>
+    <div><Navbar pageName="الرئيسية" /> <Button type="button" text="hello why" /> <Footer /></div>
   )
 }
 
