@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import Button from '../components/Button'
 import Footer from '../components/Footer'
+import ListingCard from '../components/ListingCard'
 import Navbar from '../components/Navbar'
 
 const JOBS_API_URL = 'https://6b0d6587895470b8a1602a6c.mockapi.io/api/v1/jobs'
@@ -51,46 +51,36 @@ function Browse() {
         ) : (
           <div className="flex flex-col gap-4">
             {jobs.map((job: any) => (
-              <article key={job.id} className="rounded-lg bg-[#1e1e2e] p-3">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h2 className="text-lg font-semibold text-[#e3e0f7]">{job.title}</h2>
-                    <p className="mt-1 text-sm text-[#ccc3d3]">{job.company}</p>
-                  </div>
-                  <span className="rounded bg-[#333344] px-2 py-1 text-xs font-semibold text-[#75d4e8]">{job.status}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="rounded-lg bg-[#0d0d1c] px-2.5 py-1.5 text-[#75d4e8]">{job.location}</span>
-                  <span className="rounded-lg bg-[#0d0d1c] px-2.5 py-1.5 text-[#ccc3d3]">{job.arrangement}</span>
-                  <span className="rounded-lg bg-[#0d0d1c] px-2.5 py-1.5 text-[#ffafd7]">{job.pay}</span>
-                </div>
-                <p className="mb-0 mt-2 text-xs text-[#ccc3d3]">{job.note}</p>
-                <div className="mt-3 flex justify-between">
-                  <div><PostingAge createdAt={job.createdAt} /></div>
-                  <Button text="تفاصيل الوظيفة" />
-                </div>
-              </article>
+              <ListingCard
+                key={job.id}
+                title={job.title}
+                subtitle={job.company}
+                badge={job.status}
+                details={[
+                  { text: job.location, color: 'text-[#75d4e8]' },
+                  { text: job.arrangement, color: 'text-[#ccc3d3]' },
+                  { text: job.pay, color: 'text-[#ffafd7]' },
+                ]}
+                note={job.note}
+                footer={<PostingAge createdAt={job.createdAt} />}
+                buttonText="تفاصيل الوظيفة"
+              />
             ))}
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             {workers.map((worker: any) => (
-              <article key={worker.id} className="rounded-lg bg-[#1e1e2e] p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-[#e3e0f7]">{worker.name}</h2>
-                    <p className="mt-1 text-sm text-[#ccc3d3]">{worker.role}</p>
-                  </div>
-                  <span className="rounded bg-[#333344] px-2 py-1 text-xs font-semibold text-[#75d4e8]">{worker.availability}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span className="rounded-lg bg-[#0d0d1c] px-2.5 py-1.5 text-[#75d4e8]">{worker.city}</span>
-                  <span className="rounded-lg bg-[#0d0d1c] px-2.5 py-1.5 text-[#d7baff]">التقييم: {worker.rating}</span>
-                </div>
-                <div className="mt-3 flex justify-end">
-                  <Button text="عرض الملف" />
-                </div>
-              </article>
+              <ListingCard
+                key={worker.id}
+                title={worker.name}
+                subtitle={worker.role}
+                badge={worker.availability}
+                details={[
+                  { text: worker.city, color: 'text-[#75d4e8]' },
+                  { text: <>التقييم: {worker.rating}</>, color: 'text-[#d7baff]' },
+                ]}
+                buttonText="عرض الملف"
+              />
             ))}
           </div>
         )}
