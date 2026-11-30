@@ -40,7 +40,7 @@
 
         <section class="bg-gradient-to-r from-[#1E1D3A] to-[#1A2438] px-3 sm:px-5 lg:px-8 py-4 sm:py-5" dir="rtl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2">  
                     <span class="px-3 py-1 rounded-full bg-[#2A2A45] text-purple-300 text-xs sm:text-sm">
                         الخطوة 02 / 04
                     </span>
@@ -50,14 +50,12 @@
                     مواءمة المسار الأكاديمي
                 </span>
             </div>
-
             <h2 class="text-xl sm:text-3xl font-bold leading-snug mb-2 sm:mb-3">
                 حدد مسارك وهدفك المهني المستهدف
             </h2>
             <p class="text-xs sm:text-lg text-gray-300 leading-relaxed">
                 يساعدك تحديد دورك المستهدف على قياس فجوة مهاراتك وبناء خريطة تدريب مخصصة ومطابقة لاحتياجات سوق العمل التقني في المملكة.
             </p>
-
             <div class="h-1.5 sm:h-2 bg-gray-700 rounded-full mt-4 sm:mt-5">
                 <div class="w-1/2 h-full bg-purple-300 rounded-full"></div>
             </div>
@@ -80,6 +78,7 @@
                 <button class="text-xs sm:text-sm bg-[#1A1A34] text-gray-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl">هندسة النظم</button>
             </div>
         </section>
+
         <section class="px-3 sm:px-5 lg:px-8 mt-6 pb-8" dir="rtl">
             <div class="flex justify-between items-center gap-2 mb-4">
                 <h3 class="text-base sm:text-lg font-bold">
@@ -101,9 +100,9 @@
                             <p class="text-xs text-gray-400 font-mono mt-1">Junior Front-End Developer</p>
                         </div>
                     </div>
-                    <span class="w-7 h-7 flex items-center justify-center rounded-full bg-purple-300 text-purple-900 shrink-0">
+                    <div class="w-7 h-7 flex items-center justify-center rounded-full bg-purple-300 text-purple-900 shrink-0">
                         <span class="material-symbols-outlined text-lg">check</span>
-                    </span>
+                    </div>
                 </div>
 
                 <div class="flex justify-between gap-3 bg-[#13172D] rounded-lg p-3 mt-4">
@@ -126,7 +125,7 @@
                     <span class="text-xs font-mono bg-[#2A2A45] px-3 py-1 rounded" dir="ltr">Tailwind CSS</span>
                     <span class="text-xs font-mono bg-[#2A2A45] px-3 py-1 rounded" dir="ltr">Git &amp; CI/CD</span>
                 </div>
-            </article>
+            </article>  
 
             <article class="bg-[#1A1A34] rounded-xl p-4 mb-4">
                 <div class="flex justify-between items-start gap-3">
@@ -284,14 +283,17 @@
                     <span class="material-symbols-outlined text-pink-300">location_on</span>
                     المدينة أو المنطقة المفضلة
                 </h4>
-                <div class="grid grid-cols-2 gap-3">
-                    <button class="flex justify-between items-center bg-[#13172D] rounded-lg p-3 text-sm border border-purple-300/40 shadow-lg shadow-purple-500/20">
+                <div class="flex gap-3 mb-3">
+                    <button class="flex-1 flex justify-between items-center bg-[#13172D] rounded-lg p-3 text-sm border border-purple-300/40 shadow-lg shadow-purple-500/20">
                         الرياض
                         <span class="material-symbols-outlined text-lg text-purple-300">check_circle</span>
                     </button>
-                    <button class="bg-[#13172D] rounded-lg p-3 text-sm text-right">جدة</button>
-                    <button class="bg-[#13172D] rounded-lg p-3 text-sm text-right">المنطقة الشرقية</button>
-                    <button class="bg-[#13172D] rounded-lg p-3 text-sm text-right">جميع مناطق المملكة</button>
+                    <button class="flex-1 bg-[#13172D] rounded-lg p-3 text-sm text-right">جدة</button>
+                </div>
+
+                <div class="flex gap-3">
+                    <button class="flex-1 bg-[#13172D] rounded-lg p-3 text-sm text-right">المنطقة الشرقية</button>
+                    <button class="flex-1 bg-[#13172D] rounded-lg p-3 text-sm text-right">جميع مناطق المملكة</button>
                 </div>
             </article>
 
