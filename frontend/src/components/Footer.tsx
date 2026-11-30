@@ -17,7 +17,7 @@ function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-[#4a4451] p-4 text-center text-sm">
+      <div className="border-t border-b border-[#4a4451] p-4 text-center text-sm">
         &copy; 2026 جسر. جميع الحقوق محفوظة.
       </div>
     </footer>
