@@ -1,4 +1,12 @@
-function Navbar({ pageName }: { pageName?: string }) {
+import Button from './Button'
+
+type NavbarProps = {
+  pageName?: string
+  onProfileClick?: () => void
+  onNotificationsClick?: () => void
+}
+
+function Navbar({ pageName, onProfileClick, onNotificationsClick }: NavbarProps) {
   return (
     <header dir="rtl" className="sticky top-0 z-30 w-full border-b border-[#4a4451]/50 bg-[#121221]/90 text-[#e3e0f7] backdrop-blur-xl">
       <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between px-3 sm:h-16 sm:px-6">
@@ -15,13 +23,12 @@ function Navbar({ pageName }: { pageName?: string }) {
         {pageName && <h1 className="hidden text-center text-lg font-bold text-[#e3e0f7] md:block">{pageName}</h1>}
 
         <div className="flex items-center gap-2">
-          <button type="button" aria-label="الملف الشخصي" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#4a4451] bg-[#d7baff] transition-shadow hover:shadow-[0_0_12px_rgba(189,147,249,0.35)]">
+          <Button variant="icon" onClick={onProfileClick} aria-label="الملف الشخصي" className="bg-[#d7baff]">
             <img src="/images/profile-icon.svg" alt="" className="h-6 w-6" />
-          </button>
-
-          <button type="button" aria-label="الإشعارات" className="flex h-10 w-10 items-center justify-center rounded-xl border border-transparent bg-[#1a1a2a] transition-colors hover:border-[#4a4451] hover:text-[#d7baff]">
+          </Button>
+          <Button variant="icon" onClick={onNotificationsClick} aria-label="الإشعارات" className="border-[#4a4451]">
             <img src="/images/notification-icon.svg" alt="" className="h-6 w-6" />
-          </button>
+          </Button>
         </div>
       </div>
     </header>

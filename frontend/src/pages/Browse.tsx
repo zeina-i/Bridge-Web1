@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react'
+import Button from '../components/Button'
 import Footer from '../components/Footer'
 import ListingCard from '../components/ListingCard'
 import Navbar from '../components/Navbar'
-
+import PostListing from '../components/PostListing'
 const JOBS_API_URL = 'https://6b0d6587895470b8a1602a6c.mockapi.io/api/v1/jobs'
 const WORKERS_API_URL = 'https://6b0d6587895470b8a1602a6c.mockapi.io/api/v1/workers'
 
-async function getDataFromServer(url: string) {
-  const response = await fetch(url,{ 
-    method: 'GET' }
-    )
-  return response.json()
+const getDataFromServer = async (url: string) => {
+  const response = await fetch(url, { method: 'GET' })
+  const data = await response.json()
+  return Array.isArray(data) ? data : Array.isArray(data?.value) ? data.value : []
 }
 
-// function for the time since the job was posted
 function PostingAge({ createdAt }: { createdAt?: string }) {
   if (!createdAt) return null
 
@@ -27,34 +26,38 @@ function PostingAge({ createdAt }: { createdAt?: string }) {
 }
 
 function Browse() {
-  const [apiData, setApiData] = useState<any>(null)
-  const [workersData, setWorkersData] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'jobs' | 'workers'>('jobs')
-  const jobs = Array.isArray(apiData) ? apiData : Array.isArray(apiData?.value) ? apiData.value : []
-  const workers = Array.isArray(workersData) ? workersData : Array.isArray(workersData?.value) ? workersData.value : []
+  const [jobs, setJobs] = useState<any[]>([])
+  const [workers, setWorkers] = useState<any[]>([])
+  const [activeTab, setActiveTab] = useState('jobs')
+  const [showForm, setShowForm] = useState(false)
+
+  function addListing(listing: any, tab: string) {
+    const updateList = tab === 'jobs' ? setJobs : setWorkers
+    updateList((previous) => [listing, ...previous])
+    setShowForm(false)
+  }
 
   useEffect(() => {
-    void getDataFromServer(JOBS_API_URL).then(setApiData)
+    const loadJobs = async () => {
+      const data = await getDataFromServer(JOBS_API_URL)
+      setJobs(data)
+    }
+    loadJobs()
   }, [])
 
   return (
     <div className="min-h-screen bg-[#121221]" dir="rtl" lang="ar">
       <Navbar pageName="تصفح الوظائف" />
       <main className="mx-auto max-w-3xl p-4">
-        <div className="mb-4 flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="tablist" aria-label="نوع التصفح">
-          <button type="button" role="tab" aria-selected={activeTab === 'jobs'} onClick={() => setActiveTab('jobs')} className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold ${activeTab === 'jobs' ? 'bg-[#bd93f9] text-[#411478]' : 'text-[#ccc3d3]'}`}>الوظائف المتاحة</button>
-          <button type="button" role="tab" aria-selected={activeTab === 'workers'} onClick={() => { setActiveTab('workers'); void getDataFromServer(WORKERS_API_URL).then(setWorkersData) }} className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold ${activeTab === 'workers' ? 'bg-[#bd93f9] text-[#411478]' : 'text-[#ccc3d3]'}`}>الحرفيون والمهنيون</button>
+        <div className="mb-4 flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
+          <Button text="الوظائف المتاحة" onClick={() => setActiveTab('jobs')} className={`flex-1 rounded-md! px-3! ${activeTab === 'jobs' ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`} />
+          <Button text="الحرفيون والمهنيون" onClick={() => { setActiveTab('workers'); void getDataFromServer(WORKERS_API_URL).then(setWorkers) }} className={`flex-1 rounded-md! px-3! ${activeTab === 'workers' ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`} />
         </div>
 
-        {activeTab === 'jobs' ? apiData === null ? (
-          <p className="text-sm text-[#ccc3d3]">جاري تحميل بيانات API...</p>
-        ) : (
+        {activeTab === 'jobs' ? (
           <div className="flex flex-col gap-4">
             {jobs.map((job: any) => (
-              <ListingCard
-                key={job.id}
-                title={job.title}
-                subtitle={job.company}
+              <ListingCard key={job.id} title={job.title} subtitle={job.company}
                 badge={job.status}
                 details={[
                   { text: job.location, color: 'text-[#75d4e8]' },
@@ -70,10 +73,7 @@ function Browse() {
         ) : (
           <div className="flex flex-col gap-4">
             {workers.map((worker: any) => (
-              <ListingCard
-                key={worker.id}
-                title={worker.name}
-                subtitle={worker.role}
+              <ListingCard key={worker.id} title={worker.name} subtitle={worker.role}
                 badge={worker.availability}
                 details={[
                   { text: worker.city, color: 'text-[#75d4e8]' },
@@ -84,6 +84,14 @@ function Browse() {
             ))}
           </div>
         )}
+        <div className="mt-3 flex items-center justify-between rounded-lg bg-[#1a1a2a] p-4">
+          <div>
+            <h2 className="font-semibold text-[#e3e0f7]">{activeTab === 'jobs' ? 'تبحث عن موهبة خاصة؟' : 'تبحث عن فرصة عمل؟'}</h2>
+            <p className="text-sm text-[#ccc3d3]">{activeTab === 'jobs' ? 'انشر إعلانك الوظيفي الآن مجاناً' : 'اعرض مهاراتك وتوفرك للعمل'}</p>
+          </div>
+          <Button text={activeTab === 'jobs' ? 'نشر وظيفة' : 'أضف إعلانك'} onClick={() => setShowForm(true)} />
+        </div>
+        {showForm && <PostListing key={activeTab} activeTab={activeTab} onCreated={addListing} onClose={() => setShowForm(false)} />}
       </main>
       <Footer/>
     </div>
