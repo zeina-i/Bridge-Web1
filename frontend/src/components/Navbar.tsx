@@ -1,4 +1,12 @@
-function Navbar({ pageName }: { pageName: string }) {
+import Button from './Button'
+
+type NavbarProps = {
+  pageName: string
+  onProfileClick?: () => void
+  onNotificationsClick?: () => void
+}
+
+function Navbar({ pageName, onProfileClick, onNotificationsClick }: NavbarProps) {
   return (
     <header dir="rtl" className="w-full bg-[#1a1a2a] border-b border-[#4a4451]">
       <div className="grid h-24 grid-cols-3 items-center px-10">
@@ -18,14 +26,13 @@ function Navbar({ pageName }: { pageName: string }) {
           </h1>
         </div>
 
-        <div className="col-start-3 flex items-center gap-4 justify-self-end">
-          <button type="button" aria-label="الملف الشخصي" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d7baff] border border-[#4a4451]">
+        <div className="col-start-3 flex items-center gap-5 justify-self-end">
+          <Button variant="icon" onClick={onProfileClick} aria-label="الملف الشخصي" className="bg-[#d7baff]">
             <img src="/images/profile-icon.svg" alt="" className="h-6 w-6" />
-          </button>
-
-          <button type="button" aria-label="الإشعارات" className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4a4451]">
-            <img src="/images/notification-icon.svg" alt="" className="h-6 w-6"/>
-          </button>
+          </Button>
+          <Button variant="icon" onClick={onNotificationsClick} aria-label="الإشعارات" className="border-[#4a4451]">
+            <img src="/images/notification-icon.svg" alt="" className="h-6 w-6" />
+          </Button>
         </div>
       </div>
     </header>
