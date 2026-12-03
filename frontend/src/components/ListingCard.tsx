@@ -7,11 +7,12 @@ type ListingCardProps = {
   badge: string
   details: { text: ReactNode; color: string }[]
   buttonText: string
+  onClick?: () => void
   note?: string
   footer?: ReactNode
 }
 
-function ListingCard({ title, subtitle, badge, details, buttonText, note, footer }: ListingCardProps) {
+function ListingCard({ title, subtitle, badge, details, buttonText, onClick, note, footer }: ListingCardProps) {
   return (
     <article className="rounded-lg bg-[#1e1e2e] p-3 text-[#ccc3d3]">
       <div className="flex justify-between">
@@ -31,7 +32,7 @@ function ListingCard({ title, subtitle, badge, details, buttonText, note, footer
       {note && <p className="text-xs">{note}</p>}
       <div className="mt-3 flex">
         {footer}
-        <Button text={buttonText} className="ms-auto" />
+        <Button text={buttonText} onClick={onClick} className="ms-auto" />
       </div>
     </article>
   )
