@@ -1,7 +1,7 @@
 import Button from './Button'
 import { useState } from 'react'
 
-const API_URL = '   '
+const API_URL = 'https://6b0d6587895470b8a1602a6c.mockapi.io/api/v1'
 
 type PostListingProps = {
   activeTab: string
