@@ -1,0 +1,16 @@
+type ButtonWithIconProps = {
+    icon: string
+    text: string
+    BGcolor: string
+    color: string
+    onClick?: () => void
+}
+
+const ButtonWithIcon = ({ icon, text, BGcolor, color, onClick }: ButtonWithIconProps) => {
+
+    return (
+        <button className="flex items-center px-4 py-2" style={{ backgroundColor: BGcolor, color: color }} onClick={onClick}>
+        <span className="material-symbols-outlined">{icon}</span>{text}
+       </button>
+    )
+}
