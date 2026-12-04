@@ -1,7 +1,7 @@
 const ProgressBar = ({title, percentage, color}: {title:string,percentage:number,color:string}) => {
 
     return(
-    <div className="bg-[#13172D] rounded-lg p-3" dir="rtl">
+    <div className="bg-[#13172D] rounded-lg p-3 flex-1" dir="rtl">
         <div className="flex justify-between items-center">
             <span className="text-white text-sm">{title}</span>
             <span style={{ color: color }}>{percentage}%</span>
