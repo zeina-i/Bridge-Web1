@@ -1,6 +1,7 @@
 import CvAnalysis from "../components/CvAnalysis";
 import StrongPoints from "../components/StrongPoints";
 import RecommendationSection from "../components/RecommendationSection";
+import AIChat from "../components/AIChat";
 
 function AICoach() {
 
@@ -42,13 +43,15 @@ function AICoach() {
     };
 
     return (
-        <main dir="rtl">
+        <main dir="rtl" className="space-y-6">
 
             <CvAnalysis data={cvData.analysis} />
 
             <StrongPoints list={cvData.strengths} />
 
             <RecommendationSection list={cvData.recommendations} />
+
+            <AIChat />
 
         </main>
     );
