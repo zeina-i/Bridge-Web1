@@ -1,11 +1,12 @@
-﻿import Footer from './components/Footer'
-import Navbar from './components/Navbar'
-import Button from './components/Button'
-
+﻿import JobDetails from './pages/JobDetails'
+import Browse from './pages/Browse'
+import WorkerProfile from './pages/WorkerProfile'
 function App() {
-  return (
-    <div><Navbar pageName="الرئيسية" /> <Button type="button" text="hello why" /> <Footer /></div>
-  )
+  const params = new URLSearchParams(window.location.search)
+  const jobId = params.get('job')
+  const workerId = params.get('worker')
+  if (workerId) return <WorkerProfile workerId={workerId} />
+  return jobId ? <JobDetails jobId={jobId} /> : <Browse />
 }
 
 export default App
