@@ -1,7 +1,7 @@
 function Footer() {
   return (
     <footer dir="rtl" className="border-t border-[#4a4451] bg-[#121221] text-[#ccc3d3]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 flex-row md:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 md:justify-between">
         <div>
           <h2 className="font-bold text-[#e3e0f7]">جسر | Bridge</h2>
           <p className="mt-3 text-sm leading-6">
