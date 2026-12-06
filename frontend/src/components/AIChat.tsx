@@ -2,18 +2,66 @@
 import { useState } from "react";
 import ButtonWithIcon from "./ButtonWithIcon";
 import CardWithIcon from "./CardWithIcon";
+    type ChatMessage = {
+    sender: string;
+    text: string;
+    };
+
 
 const AIChat = () => {
-
     const [msg, setMsg] = useState("");
-    const [msgList, setMsgList] = useState([{sender: "AI", text: "مرحباً! أنا مستشارك الذكي. كيف يمكنني مساعدتك في تحسين سيرتك الذاتية؟"}])
+    const [msgList, setMsgList] = useState<ChatMessage[]>([{sender: "AI", text: "مرحباً! أنا مستشارك الذكي. كيف يمكنني مساعدتك في تحسين سيرتك الذاتية؟"}])
 
-    const SendMessage = () => {
-        if (msg.trim() === "") {return}
-        setMsgList([...msgList, {sender:"User",text:msg}])
-        setMsg("")
+const SendMessage = async () => {
+    console.log("SendMessage called");
+    if (msg.trim() === "") {
+        return;
     }
+    const currentMsg = msg;
+    setMsgList([
+        ...msgList,
+        {
+            sender: "User",
+            text: currentMsg
+        }
+    ]);
+    setMsg("");
+    try {
+        const response = await fetch("http://localhost:5000/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: currentMsg,
+                history: [...msgList,{sender: "User",text: currentMsg}]
+            })
+        });
+        const data = await response.json();
 
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        setMsgList(prev => [
+            ...prev,
+            {
+                sender: "AI",
+                text: data.reply
+            }
+        ]);
+
+    } catch (error) {
+        console.error("Chat error:", error);
+        setMsgList(prev => [
+            ...prev,
+            {
+                sender: "AI",
+                text: "عذراً، حدث خطأ أثناء الاتصال. حاول مرة أخرى."
+            }
+        ]);
+    }
+};
     const ResetChat = () => {
         setMsgList([{sender: "AI",text: "مرحباً! أنا مستشارك الذكي. كيف يمكنني مساعدتك في تحسين سيرتك الذاتية؟"}])
     }
