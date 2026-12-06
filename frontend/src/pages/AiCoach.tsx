@@ -1,7 +1,7 @@
-import CvAnalysis from "../components/CvAnalysis";
-import StrongPoints from "../components/StrongPoints";
-import RecommendationSection from "../components/RecommendationSection";
-import AIChat from "../components/AIChat";
+import CvAnalysis from "../components/AICoachComponents/CvAnalysis";
+import StrongPoints from "../components/AICoachComponents/StrongPoints";
+import RecommendationSection from "../components/AICoachComponents/RecommendationSection";
+import AIChat from "../components/AICoachComponents/AIChat";
 
 function AICoach() {
 

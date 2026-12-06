@@ -1,4 +1,4 @@
-import CardWithIcon from "./CardWithIcon";
+import CardWithIcon from "../CardWithIcon";
 
 export type strength = {icon : string , header : string , text : string}
 

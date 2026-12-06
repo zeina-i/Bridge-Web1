@@ -1,7 +1,7 @@
 
 import { useState } from "react";
-import ButtonWithIcon from "./ButtonWithIcon";
-import CardWithIcon from "./CardWithIcon";
+import ButtonWithIcon from "../ButtonWithIcon";
+import CardWithIcon from "../CardWithIcon";
     type ChatMessage = {
     sender: string;
     text: string;

@@ -1,4 +1,4 @@
-import RecommendationCard from "./RecommendationCard";
+import RecommendationCard from "../RecommendationCard";
 
 type Recommendation = {
     icon: string;
