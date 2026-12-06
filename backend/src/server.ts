@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 
@@ -13,7 +12,7 @@ app.use(express.json());
 // OLLAMA REQUEST FUNCTION
 async function askOllama(prompt: string) {
 
-    console.log("Sending request to Ollama...");
+    console.log("Generating AI response...");
 
     const response = await fetch("http://localhost:11434/api/generate", {
         method: "POST",
@@ -27,16 +26,11 @@ async function askOllama(prompt: string) {
         })
     });
 
-    console.log("Ollama HTTP status:", response.status);
-
     if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error);
+        throw new Error(await response.text());
     }
 
     const data = await response.json();
-
-    console.log("Ollama response received.");
 
     return data.response;
 }
@@ -44,8 +38,7 @@ async function askOllama(prompt: string) {
 // CV ANALYSIS ROUTE
 app.post("/api/analyze-cv", async (req, res) => {
 
-    console.log("\n========== CV ANALYSIS ==========");
-    console.log("CV request received.");
+    console.log("\nCV analysis request received.");
 
     const cvText = req.body.cvText;
 
@@ -83,10 +76,10 @@ app.post("/api/analyze-cv", async (req, res) => {
             analysis: analysis
         });
 
-        console.log("CV analysis sent successfully.");
+        console.log("CV analysis response sent.");
 
     } catch (error) {
-        console.error("CV ANALYSIS ERROR:", error);
+        console.error("CV analysis error:", error);
 
         res.status(500).json({
             error: "Failed to analyze CV."
@@ -97,8 +90,7 @@ app.post("/api/analyze-cv", async (req, res) => {
 // AI CHAT ROUTE
 app.post("/api/chat", async (req, res) => {
 
-    console.log("\n========== AI CHAT ==========");
-    console.log("Chat request received.");
+    console.log("\nChat request received.");
 
     const message = req.body.message;
     const history = req.body.history;
@@ -111,8 +103,6 @@ app.post("/api/chat", async (req, res) => {
     }
 
     try {
-        console.log("Preparing conversation history...");
-
         const previousMessages = Array.isArray(history)
             ? history.map((item: { sender: string; text: string }) =>
                 `${item.sender}: ${item.text}`
@@ -128,9 +118,8 @@ app.post("/api/chat", async (req, res) => {
             - Prepare for job applications.
             - Get career advice.
 
-            The user's CV is not available yet.
-            Provide general CV advice when needed.
-            Do not invent information about their CV.
+            Remember information provided earlier in the conversation.
+            Do not invent information about the user's CV.
 
             Keep your answers helpful, natural and clear.
             Respond in the same language used by the user.
@@ -153,10 +142,10 @@ app.post("/api/chat", async (req, res) => {
             reply: reply
         });
 
-        console.log("Chat response sent successfully.");
+        console.log("Chat response sent.");
 
     } catch (error) {
-        console.error("CHAT ERROR:", error);
+        console.error("Chat error:", error);
 
         res.status(500).json({
             error: "Failed to generate AI response."
@@ -168,9 +157,5 @@ app.post("/api/chat", async (req, res) => {
 const PORT = 5000;
 
 app.listen(PORT, () => {
-    console.log("\n================================");
-    console.log(`Server is running on http://localhost:${PORT}`);
-    console.log("AI Provider: Ollama");
-    console.log("Model: Qwen3 8B");
-    console.log("================================\n");
+    console.log(`Server running on http://localhost:${PORT}`);
 });

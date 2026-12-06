@@ -1,5 +1,5 @@
-import CardWithIcon from './CardWithIcon'
-import ProgressBar from './ProgressBar'
+import CardWithIcon from '../CardWithIcon'
+import ProgressBar from '../ProgressBar'
 
 export type CvData = {
     percent: number
