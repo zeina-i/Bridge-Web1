@@ -27,7 +27,6 @@ const JobCard = ({ info, selected, onSelect }: JobCardProps) => {
                     header={info.header}
                     text={info.text}
                 />
-
                 <label className="cursor-pointer">
                     <input
                         type="radio"
@@ -38,7 +37,6 @@ const JobCard = ({ info, selected, onSelect }: JobCardProps) => {
                         required
                         className="peer sr-only"
                     />
-
                     <span className="material-symbols-outlined size-8 flex items-center justify-center rounded-full bg-[#2A2A45] text-transparent text-lg peer-checked:bg-purple-300 peer-checked:text-purple-900">
                         check
                     </span>
@@ -58,11 +56,8 @@ const JobCard = ({ info, selected, onSelect }: JobCardProps) => {
             </div>
 
             <div className="flex justify-start items-center gap-2 flex-wrap">
-                {info.keywords.map(key => (
-                    <div key={key} className="bg-[#2A2A45] text-gray-200 text-xs px-3 py-1.5">
-                        {key}
-                    </div>
-                ))}
+                {info.keywords.map(key => 
+                    <div key={key} className="bg-[#2A2A45] text-gray-200 text-xs px-3 py-1.5">{key}</div>)}
             </div>
         </div>
     );

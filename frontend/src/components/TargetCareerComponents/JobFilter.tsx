@@ -28,8 +28,8 @@ const JobFilter = ({filter,search,OnFilterChange,OnSearchChange} : JobFilterProp
             </div>
             <div className="flex gap-2 flex-wrap">
             {categories.map(item => <button key={item.value} type="button" onClick={() => OnFilterChange(item.value)} 
-                                    className={`px-4 py-2 rounded-lg text-sm cursor-pointer ${filter === item.value ? "bg-purple-300 text-purple-900 font-bold" : "bg-[#1A1A34] text-gray-300"}`}>
-                                    {item.label}</button>)}
+                            className={`px-4 py-2 rounded-lg text-sm cursor-pointer ${filter === item.value ? "bg-purple-300 text-purple-900 font-bold" : "bg-[#1A1A34] text-gray-300"}`}>
+                            {item.label}</button>)}
             </div>
         </div>
     )
