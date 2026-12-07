@@ -103,7 +103,7 @@ const SendMessage = async () => {
                     onChange={(event) => setMsg(event.target.value)}
                     onKeyDown={(event) => {if (event.key === "Enter") {SendMessage();}}}
                     placeholder="اطرح سؤالك لمستشارك الذكي..."
-                    className="bg-transparent flex-1 text-white text-sm px-2">
+                    className="bg-transparent flex-1 text-white text-sm px-2 outline-none">
                 </input>
                 <ButtonWithIcon
                     icon="send"
