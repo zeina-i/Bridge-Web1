@@ -3,7 +3,7 @@ const TypePref = () => {
     return(
         <div dir="rtl" className="bg-[#1A1A34] p-4 rounded-xl">
             <h4>نوع الفرصة المستهدفة</h4>
-            <div className="flex justify-between items-center gap-3px">
+            <div className="flex justify-between items-center gap-1">
 
                 <label className="flex-1 flex flex-col items-center gap-2 p-4 cursor-pointer bg-[#14172E] border border-transparent has-checked:border-purple-300">
                     <input type="radio" name="type" value="coop" className="peer sr-only"/>
