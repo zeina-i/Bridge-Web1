@@ -11,7 +11,7 @@ const TimePref = () => {
                 </div>
             </div>
 
-            <div className="flex justify-between items-center gap-3px">
+            <div className="flex justify-between items-center gap-1">
 
                 <label className="flex-1 flex flex-col items-center gap-2 p-4 cursor-pointer bg-[#14172E] border border-transparent has-checked:border-purple-300">
                     <input type="radio" name="time" value="now" className="peer sr-only"/>
