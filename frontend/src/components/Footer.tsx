@@ -12,7 +12,10 @@ function Footer() {
         <div>
           <h2 className="font-bold text-[#e3e0f7]">تواصل معنا</h2>
           <p className="mt-3 text-sm leading-6">
-            هل تحتاج إلى مساعدة؟ تواصل مع فريق جسر.
+            هل تحتاج إلى مساعدة؟{' '}
+            <a href="?page=contact" className="font-semibold text-[#d7baff] underline underline-offset-4 hover:text-[#e3e0f7] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d7baff]">
+              تواصل مع فريق جسر
+            </a>.
           </p>
         </div>
       </div>
