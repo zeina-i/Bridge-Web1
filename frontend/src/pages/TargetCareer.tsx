@@ -1,4 +1,5 @@
 import { useEffect, useState, type ComponentProps } from "react"
+import { useNavigate } from "react-router"
 import AvailableJobs from "../components/TargetCareerComponents/AvailableJobs"
 import type { JobCardInfo } from "../components/TargetCareerComponents/JobCard"
 import LocationPref from "../components/TargetCareerComponents/AllPrefrences/LocationPref"
@@ -6,25 +7,80 @@ import TypePref from "../components/TargetCareerComponents/AllPrefrences/TypePre
 import CityPref from "../components/TargetCareerComponents/AllPrefrences/CityPref"
 import TimePref from "../components/TargetCareerComponents/AllPrefrences/TimePref"
 
+const MOCK_API = "https://6b1a54fd9db001fe3a895252.mockapi.io"
+const AI_API = "http://localhost:5000/api/skill-gap"
+
 const TargetCareer = () => {
     const [jobs, setJobs] = useState<JobCardInfo[]>([])
     const [SelectedJob, SetSelectedJob] = useState("")
+    const [loading, setLoading] = useState(false)
+    const navigate = useNavigate()
 
     const fetchData = async () => {
-        const response = await fetch("/Jobs.json")
-        const data = await response.json()
-        setJobs(data)
+        try {
+            const response = await fetch(`${MOCK_API}/jobs`)
+            if (!response.ok) throw new Error(await response.text())
+            setJobs(await response.json())
+        } catch (error) {
+            console.error(error)
+        }
     }
 
     useEffect(() => {
         fetchData()
     }, [])
 
-    const handleSubmit: ComponentProps<"form">["onSubmit"] = event => {
+    const handleSubmit: ComponentProps<"form">["onSubmit"] = async event => {
         event.preventDefault()
-        const data = {...Object.fromEntries(new FormData(event.currentTarget)), job: SelectedJob}
-        localStorage.setItem("targetCareer", JSON.stringify(data))
-        console.log(data)
+
+        const preferences = Object.fromEntries(new FormData(event.currentTarget))
+        delete preferences.job
+
+        const cvText = localStorage.getItem("cvText")
+        if (!cvText) {
+            alert("الرجاء رفع السيرة الذاتية أولاً")
+            return
+        }
+
+        setLoading(true)
+        try {
+            // 1. ask the AI for the skills and plan
+            const response = await fetch(AI_API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ cvText, job: SelectedJob, preferences })
+            })
+            if (!response.ok) throw new Error(await response.text())
+            const plan = await response.json()
+
+            // 2. save it to MockAPI
+            const saved = await fetch(`${MOCK_API}/plans`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    job: SelectedJob,
+                    preferences,
+                    match: plan.match,
+                    skills: plan.skills.map((s: { title: string, percentage: number, color: string }) =>
+                        ({ title: s.title, percentage: s.percentage, color: s.color })),
+                    steps: plan.steps.map((step: { title: string, weeks: number, tasks: string[] }) => ({
+                        ...step,
+                        tasks: step.tasks.map(title => ({ title, done: false }))
+                    }))
+                })
+            })
+            if (!saved.ok) throw new Error(await saved.text())
+            const { id } = await saved.json()
+            localStorage.setItem("planId", id)
+
+            // 3. open the plan page
+            navigate("/roadmap")
+        } catch (error) {
+            console.error(error)
+            alert("تعذر إنشاء الخطة، حاول مرة أخرى")
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
@@ -44,8 +100,8 @@ const TargetCareer = () => {
                     <TimePref />
                 </section>
 
-                <button type="submit" className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer">
-                    حفظ
+                <button type="submit" disabled={loading} className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer disabled:opacity-50">
+                    {loading ? "جاري التحليل..." : "حفظ"}
                 </button>
             </form>
         </main>
