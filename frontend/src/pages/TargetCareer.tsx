@@ -44,7 +44,6 @@ const TargetCareer = () => {
 
         setLoading(true)
         try {
-            // 1. ask the AI for the skills and plan
             const response = await fetch(AI_API, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -53,8 +52,7 @@ const TargetCareer = () => {
             if (!response.ok) throw new Error(await response.text())
             const plan = await response.json()
 
-            // 2. save it to MockAPI
-            const saved = await fetch(`${MOCK_API}/plans`, {
+            const saved = await fetch(`${MOCK_API}/Plan`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
