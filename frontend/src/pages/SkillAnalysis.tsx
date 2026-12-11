@@ -18,10 +18,17 @@ const SkillAnalysis = () => {
 
     useEffect(() => {
         if (!id) return
-        fetch(`${API}/${id}`)
-            .then(response => response.ok ? response.json() : Promise.reject())
-            .then(setPlan)
-            .catch(() => alert("تعذر تحميل الخطة"))
+
+        const loadPlan = async () => {
+            const response = await fetch(`${API}/${id}`)
+            if (!response.ok) {
+                alert("تعذر تحميل الخطة")
+                return
+            }
+            setPlan(await response.json())
+        }
+
+        loadPlan()
     }, [id])
 
     const toggleTask = async (stepIndex: number, taskIndex: number) => {
