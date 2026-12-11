@@ -25,11 +25,11 @@ const SkillAnalysis = () => {
                 alert("تعذر تحميل الخطة")
                 return
             }
-            setPlan(await response.json())
+            const data = await response.json()
+            setPlan(data)
         }
-
-        loadPlan()
-    }, [id])
+        
+        loadPlan()}, [id])
 
     const toggleTask = async (stepIndex: number, taskIndex: number) => {
         if (!plan) return
