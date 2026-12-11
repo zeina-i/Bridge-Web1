@@ -135,9 +135,10 @@ const planSchema = object({
     skills: list(object({
         title: text,
         level: { type: "string", enum: ["none", "basic", "good", "strong"] },
-        evidence: text
-    })),
-    steps: list(object({ title: text, weeks: { type: "integer" }, tasks: list(text) }))
+        evidence: text,
+        weeks: { type: "integer" },
+        tasks: list(text)
+    }))
 });
 
 const levels = {
@@ -147,7 +148,13 @@ const levels = {
     strong: { percentage: 90, color: "#67E8F9" }
 };
 
-type AiSkill = { title: string; level: keyof typeof levels; evidence: string };
+type AiSkill = {
+    title: string;
+    level: keyof typeof levels;
+    evidence: string;
+    weeks: number;
+    tasks: string[];
+};
 
 app.post("/api/skill-gap", async (req, res) => {
     console.log("\nSkill gap request received.");
@@ -164,16 +171,16 @@ app.post("/api/skill-gap", async (req, res) => {
             You are a career coach. Target job: ${job}
             User preferences: ${JSON.stringify(preferences ?? {})}
 
-            1. List 8 to 12 skills this job needs.
+            1. List 8 to 12 different skills this job needs.
             2. Set level for each skill using only the CV:
                none = not mentioned
                basic = listed or studied, no project
                good = used in a project
                strong = used in work or several projects
                Put the proof from the CV in evidence, otherwise leave it empty.
-            3. Make 3 or 4 learning steps for the weak and missing skills,
-               each with weeks and 2 or 3 short tasks.
-               Consider the user preferences.
+            3. For each skill with level none or basic, give 2 or 3 short tasks
+               to learn it and the number of weeks, considering the user preferences.
+               For good or strong skills, use 0 weeks and an empty tasks list.
 
             Write in Arabic, but keep technology names in English.
 
@@ -184,10 +191,16 @@ app.post("/api/skill-gap", async (req, res) => {
         const plan = JSON.parse(await askOllama(prompt, planSchema));
 
         const skills = (plan.skills as AiSkill[]).map(s => ({ ...s, ...levels[s.level] }));
+
+        // one checklist for every weak skill
+        const steps = skills
+            .filter(s => s.percentage < 70)
+            .map(s => ({ skill: s.title, title: s.title, weeks: s.weeks, tasks: s.tasks }));
+
         const owned = skills.filter(s => s.percentage >= 70).length;
         const match = skills.length ? Math.round(owned / skills.length * 100) : 0;
 
-        res.json({ ...plan, skills, match });
+        res.json({ skills, steps, match });
         console.log("Skill gap response sent.");
     } catch (error) {
         console.error("Skill gap error:", error);
