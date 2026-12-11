@@ -1,12 +1,13 @@
+
 import BottomNav from '../components/BottomNav';
 
-function Portfolio() {
+function EditProfile() {
   return (
     <div>
-      <h1>Portfolio</h1>
-      <BottomNav activePage="portfolio" />
+      <h1>EditProfile</h1>
+      <BottomNav activePage="editprofile" />
     </div>
   );
 }
 
-export default Portfolio;
+export default EditProfile;
