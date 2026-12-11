@@ -208,6 +208,69 @@ app.post("/api/skill-gap", async (req, res) => {
     }
 });
 
+// CV REPORT ROUTE
+const reportSchema = object({
+    header: text,
+    summary: text,
+    ats: { type: "integer" },
+    language: { type: "integer" },
+    keywords: { type: "integer" },
+    projects: { type: "integer" },
+    strengths: list(object({ header: text, text })),
+    recommendations: list(object({
+        header: text,
+        text,
+        urgency: { type: "string", enum: ["high", "medium"] }
+    }))
+});
+
+app.post("/api/cv-report", async (req, res) => {
+    const { cvText } = req.body;
+
+    if (!cvText) {
+        res.status(400).json({ error: "CV text is required." });
+        return;
+    }
+
+    const prompt = `
+        You are a professional CV coach. Analyze this CV.
+        Give a short header and summary.
+        Score ats, language, keywords and projects from 0 to 100.
+        List 2 or 3 strengths and 2 or 3 recommendations.
+        Do not invent information that is not in the CV.
+        Write in Arabic, but keep technology names in English.
+
+        CV:
+        ${cvText}
+    `;
+
+    const report = JSON.parse(await askOllama(prompt, reportSchema));
+
+    const stats = [
+        { title: "توافق ATS", percentage: report.ats, color: "#67E8F9" },
+        { title: "الصياغة اللغوية", percentage: report.language, color: "#D8B4FE" },
+        { title: "الكلمات التقنية", percentage: report.keywords, color: "#F9A8D4" },
+        { title: "اكتمال المشاريع", percentage: report.projects, color: "#06B6D4" }
+    ];
+    const percent = Math.round(stats.reduce((sum, s) => sum + s.percentage, 0) / stats.length);
+
+    res.json({
+        analysis: { percent, icon: "verified", header: report.header, text: report.summary, stats },
+        strengths: report.strengths.map((s: { header: string, text: string }) =>
+            ({ ...s, icon: "code" })),
+        recommendations: report.recommendations.map((r: { header: string, text: string, urgency: string }) => ({
+            icon: "terminal",
+            header: r.header,
+            text: r.text,
+            urgency: r.urgency === "high" ? "أولوية عليا" : "أولوية متوسطة",
+            BGcolor: "#D8B4FE",
+            color: "#4C1D95",
+            buttonIcon: "visibility",
+            buttonText: "معاينة التوصية"
+        }))
+    });
+});
+
 // START SERVER
 const PORT = 5000;
 
