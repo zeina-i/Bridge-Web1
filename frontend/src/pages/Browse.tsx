@@ -1,93 +1,110 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import Button from '../components/Button'
-import Footer from '../components/Footer'
+import Icon from '../components/Icon'
 import ListingCard from '../components/ListingCard'
-import Navbar from '../components/Navbar'
+import PageLayout from '../components/PageLayout'
 import PostListing from '../components/PostListing'
-import { getDataFromServer, JOBS_API_URL, WORKERS_API_URL } from '../components/api'
-const START_TAB = new URLSearchParams(window.location.search).get('tab') === 'workers' ? 'workers' : 'jobs'
-function PostingAge({ createdAt }: { createdAt?: string }) {
-  if (!createdAt) return null
+import { getDataFromServer, getRecords, JOBS_API_URL, WORKERS_API_URL, type ApiList } from '../components/api'
+import type { Listing, ListingTab } from '../components/listings'
 
-  const postedAt = Date.parse(createdAt)
+const tabs = [
+  { value: 'jobs', label: 'الوظائف المتاحة', icon: 'briefcase' },
+  { value: 'workers', label: 'الحرفيون والمهنيون', icon: 'worker' },
+] as const
+
+function PostingAge({ createdAt }: { createdAt?: string }) {
+  const [now] = useState(Date.now)
+  const postedAt = createdAt ? Date.parse(createdAt) : NaN
   if (Number.isNaN(postedAt)) return null
-  const daysAgo = Math.max(0, Math.floor((Date.now() - postedAt) / 86400000))
+
+  const daysAgo = Math.max(0, Math.floor((now - postedAt) / 86400000))
   const age = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' }).format(-daysAgo, 'day')
-  return <time dateTime={createdAt} className="text-xs text-[#ccc3d3]">أُضيفت {age}</time>
+  return <time dateTime={createdAt} className="inline-flex items-center gap-2 text-xs"><Icon name="history" size={16} />أُضيفت {age}</time>
 }
 
 function Browse() {
-  const [jobs, setJobs] = useState<any[]>([])
-  const [workers, setWorkers] = useState<any[]>([])
-  const [activeTab, setActiveTab] = useState(START_TAB)
-  const [showForm, setShowForm] = useState(false)
-  function addListing(listing: any, tab: string) {
-    const updateList = tab === 'jobs' ? setJobs : setWorkers
-    updateList((previous) => [listing, ...previous])
-    setShowForm(false)
-  }
-  useEffect(() => {
-    const loadListings = async () => {
-      const data = await getDataFromServer(activeTab === 'jobs' ? JOBS_API_URL : WORKERS_API_URL)
-      const updateList = activeTab === 'jobs' ? setJobs : setWorkers
-      updateList(Array.isArray(data) ? data : Array.isArray(data?.value) ? data.value : [])
-    }
-    loadListings()
-    window.addEventListener('focus', loadListings)
-    return () => window.removeEventListener('focus', loadListings)
-  }, [activeTab])
-  return (
-    <div className="flex min-h-screen flex-col bg-[#121221]" dir="rtl" lang="ar">
-      <Navbar pageName="تصفح الوظائف" />
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4">
-        <div className="mb-4 flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
-          <Button text="الوظائف المتاحة" onClick={() => setActiveTab('jobs')} className={`flex-1 rounded-md! px-3! ${activeTab === 'jobs' ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`} />
-          <Button text="الحرفيون والمهنيون" onClick={() => setActiveTab('workers')} className={`flex-1 rounded-md! px-3! ${activeTab === 'workers' ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`} />
-        </div>
+  const [params, setParams] = useSearchParams()
+  const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
+  const isJob = activeTab === 'jobs'
+  const [listings, setListings] = useState<Record<ListingTab, Listing[]>>({ jobs: [], workers: [] })
+  const [formTab, setFormTab] = useState<ListingTab | null>(null)
+  const [loadError, setLoadError] = useState<ListingTab | null>(null)
 
-        {activeTab === 'jobs' ? (
-          <div className="flex flex-col gap-4">
-            {jobs.map((job: any) => (
-              <ListingCard key={job.id} title={job.title} subtitle={job.company}
-                badge={job.status}
-                details={[
-                  { text: job.location, color: 'text-[#75d4e8]' },
-                  { text: job.arrangement, color: 'text-[#ccc3d3]' },
-                  { text: job.pay, color: 'text-[#ffafd7]' },
-                ]}
-                note={job.note}
-                footer={<PostingAge createdAt={job.createdAt} />}
-                buttonText="تفاصيل الوظيفة"
-                onClick={() => window.location.assign(`?job=${encodeURIComponent(job.id)}`)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {workers.map((worker: any) => (
-              <ListingCard key={worker.id} title={worker.name} subtitle={worker.role}
-                badge={worker.availability}
-                details={[
-                  { text: worker.city, color: 'text-[#75d4e8]' },
-                  { text: <>التقييم: {worker.rating}</>, color: 'text-[#d7baff]' },
-                ]}
-                buttonText="عرض الملف"
-                onClick={() => window.location.assign(`?worker=${encodeURIComponent(worker.id)}`)}
-              />
-            ))}
-          </div>
-        )}
-        <div className="mt-3 flex items-center justify-between rounded-lg bg-[#1a1a2a] p-4">
+  function addListing(listing: Listing, tab: ListingTab) {
+    setListings(previous => ({ ...previous, [tab]: [listing, ...previous[tab].filter(item => item.id !== listing.id)] }))
+    setFormTab(current => current === tab ? null : current)
+  }
+
+  useEffect(() => {
+    let request: AbortController | undefined
+
+    async function loadListings() {
+      request?.abort()
+      const controller = new AbortController()
+      request = controller
+      const data = await getDataFromServer<ApiList<Listing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, controller.signal).catch(() => null)
+      if (controller.signal.aborted) return
+
+      setLoadError(data ? null : activeTab)
+      if (data) setListings(previous => ({ ...previous, [activeTab]: getRecords(data) }))
+    }
+
+    void loadListings()
+    window.addEventListener('focus', loadListings)
+    return () => {
+      request?.abort()
+      window.removeEventListener('focus', loadListings)
+    }
+  }, [activeTab, isJob])
+
+  return (
+    <PageLayout title="تصفح الوظائف">
+      <h1 className="text-xl font-bold md:hidden">تصفح الوظائف</h1>
+      <div className="flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
+        {tabs.map(tab => (
+          <Button key={tab.value} text={tab.label} icon={tab.icon} aria-pressed={activeTab === tab.value}
+            onClick={() => { setFormTab(null); setParams(tab.value === 'workers' ? { tab: 'workers' } : {}) }}
+            className={`flex-1 px-2! ${activeTab === tab.value ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`}
+          />
+        ))}
+      </div>
+
+      {loadError === activeTab && <p role="status" className="text-sm text-[#ffb4ab]">تعذّر تحميل القائمة. حاول مرة أخرى.</p>}
+      {listings[activeTab].map(item => (
+        <ListingCard key={item.id}
+          title={(isJob ? item.title : item.name) ?? ''}
+          subtitle={(isJob ? item.company : item.role) ?? ''}
+          badge={(isJob ? item.status : item.availability) ?? ''}
+          icon={isJob ? 'terminal' : 'worker'}
+          subtitleIcon={isJob ? 'building' : 'briefcase'}
+          details={isJob ? [
+            { text: item.location ?? item.city, color: 'text-[#75d4e8]', icon: 'location' },
+            { text: item.arrangement, color: 'text-[#ccc3d3]', icon: 'clock' },
+            { text: item.pay, color: 'text-[#ffafd7]', icon: 'payment' },
+          ] : [
+            { text: item.city, color: 'text-[#75d4e8]', icon: 'location' },
+            { text: item.rating == null ? null : `التقييم: ${item.rating}`, color: 'text-[#d7baff]', icon: 'star' },
+          ]}
+          note={isJob ? item.note : undefined}
+          footer={isJob && <PostingAge createdAt={item.createdAt} />}
+          buttonText={isJob ? 'تفاصيل الوظيفة' : 'عرض الملف'}
+          to={`/${activeTab}/${encodeURIComponent(item.id)}`}
+        />
+      ))}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#1a1a2a] p-4">
+        <div className="flex items-start gap-2">
+          <Icon name="plus" size={22} />
           <div>
-            <h2 className="font-semibold text-[#e3e0f7]">{activeTab === 'jobs' ? 'تبحث عن موهبة خاصة؟' : 'تبحث عن فرصة عمل؟'}</h2>
-            <p className="text-sm text-[#ccc3d3]">{activeTab === 'jobs' ? 'انشر إعلانك الوظيفي الآن مجاناً' : 'اعرض مهاراتك وتوفرك للعمل'}</p>
+            <h2 className="font-semibold">{isJob ? 'تبحث عن موهبة خاصة؟' : 'تبحث عن فرصة عمل؟'}</h2>
+            <p className="text-sm text-[#ccc3d3]">{isJob ? 'انشر إعلانك الوظيفي الآن مجاناً' : 'اعرض مهاراتك وتوفرك للعمل'}</p>
           </div>
-          <Button text={activeTab === 'jobs' ? 'نشر وظيفة' : 'أضف إعلانك'} onClick={() => setShowForm(true)} />
         </div>
-        {showForm && <PostListing key={activeTab} activeTab={activeTab} onCreated={addListing} onClose={() => setShowForm(false)} />}
-      </main>
-      <Footer/>
-    </div>
+        <Button text={isJob ? 'نشر وظيفة' : 'أضف إعلانك'} onClick={() => setFormTab(activeTab)} />
+      </div>
+      {formTab === activeTab && <PostListing activeTab={activeTab} onCreated={addListing} onClose={() => setFormTab(null)} />}
+    </PageLayout>
   )
 }
 

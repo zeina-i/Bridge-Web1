@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from './Button'
+import Icon from './Icon'
 
 type Project = { title: string; category?: string; image?: string }
 type Review = { name: string; rating: number; comment: string; createdAt?: string }
@@ -30,7 +31,7 @@ function WorkerPortfolio({ projects = [], reviews = [] }: Pick<Worker, 'projects
     <>
       <section className="rounded-xl bg-[#1e1e2e] p-4">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="font-semibold">نماذج مشاريع منجزة</h2>
+          <h2 className="flex items-center gap-2 font-semibold"><Icon name="portfolio" />نماذج مشاريع منجزة</h2>
           {projects.length > 4 && <Button text={showAll ? 'عرض أقل' : 'عرض الكل'} onClick={() => setShowAll(!showAll)} className="bg-transparent! p-0! text-xs! text-[#75d4e8]!" />}
         </div>
         {projects.length ? (
@@ -45,7 +46,7 @@ function WorkerPortfolio({ projects = [], reviews = [] }: Pick<Worker, 'projects
         ) : <p className="text-sm text-[#ccc3d3]">لم تُضف نماذج مشاريع بعد.</p>}
       </section>
       <section className="rounded-xl bg-[#1e1e2e] p-4">
-        <h2 className="mb-4 font-semibold">آخر تقييمات العملاء</h2>
+        <h2 className="mb-4 flex items-center gap-2 font-semibold"><Icon name="message" />آخر تقييمات العملاء</h2>
         {reviews.length ? (
           <div className="flex flex-col gap-3">
             {reviews.slice(0, 3).map((review, index) => (
