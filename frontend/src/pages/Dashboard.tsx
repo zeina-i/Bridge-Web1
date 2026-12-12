@@ -15,6 +15,7 @@ export default function Dashboard() {
         </p>
       </header>
 
+
       <section className="grid grid-cols-2 gap-3 mb-6">
         <StatsCard
           title="المشاريع النشطة"
