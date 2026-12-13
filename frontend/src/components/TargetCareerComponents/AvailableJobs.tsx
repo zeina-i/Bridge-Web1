@@ -23,9 +23,9 @@ const AvailableJobs = ({list, selectedJob, onSelectJob}: AvailableJobsProps) => 
     return (
         <div dir="rtl" className="flex flex-col gap-4">
             <JobFilter filter={Filter} search={Search} OnFilterChange={SetFilter} OnSearchChange={SetSearch} />
-            <div className="flex justify-between items-center">
-                <h3 className="text-white"><span className="material-symbols-outlined text-pink-300">explore</span> الأدوار الوظيفية المستهدفة</h3>
-                <p className="text-cyan-300">{FilteredList.length} مسارات متوافقة</p>
+            <div className="flex flex-wrap justify-between items-center gap-2">
+                <h3 className="flex items-center gap-2 text-white"><span className="material-symbols-outlined text-pink-300">explore</span> الأدوار الوظيفية المستهدفة</h3>
+                <p className="text-cyan-300 text-sm">{FilteredList.length} مسارات متوافقة</p>
             </div>
             {FilteredList.map(item => (
                 <JobCard key={item.header} info={item} selected={selectedJob === item.header} onSelect={() => onSelectJob(item.header)} />

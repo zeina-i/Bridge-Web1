@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react"
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
 import CurrentSkillsProgress, { type CurrentSkillsProgressInfo } from "../components/SkillAnalysisComponents/CurrentSkillsProgress"
 import GapsSection from "../components/SkillAnalysisComponents/GapsSection"
 import type { GapCardInfo } from "../components/SkillAnalysisComponents/GapCard"
@@ -25,11 +27,11 @@ const SkillAnalysis = () => {
                 alert("تعذر تحميل الخطة")
                 return
             }
-            const data = await response.json()
-            setPlan(data)
+            setPlan(await response.json())
         }
-        
-        loadPlan()}, [id])
+
+        loadPlan()
+    }, [id])
 
     const toggleTask = async (stepIndex: number, taskIndex: number) => {
         if (!plan) return
@@ -64,13 +66,17 @@ const SkillAnalysis = () => {
     })
 
     return (
-        <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8 text-white">
-            <div className="max-w-3xl mx-auto flex flex-col gap-8">
-                <h2 className="text-xl font-bold">{plan.job} ({plan.match}%)</h2>
-                <CurrentSkillsProgress list={plan.skills} />
-                <GapsSection list={gaps} onToggle={toggleTask} />
-            </div>
-        </main>
+        <>
+            <Navbar pageName="تحليل المهارات" />
+            <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8 text-white">
+                <div className="max-w-6xl mx-auto flex flex-col gap-6 sm:gap-8">
+                    <h2 className="text-lg sm:text-xl font-bold">{plan.job} ({plan.match}%)</h2>
+                    <CurrentSkillsProgress list={plan.skills} />
+                    <GapsSection list={gaps} onToggle={toggleTask} />
+                </div>
+            </main>
+            <Footer />
+        </>
     )
 }
 export default SkillAnalysis

@@ -1,5 +1,7 @@
 import { useEffect, useState, type ComponentProps } from "react"
 import { useNavigate } from "react-router"
+import Navbar from "../components/Navbar"
+import Footer from "../components/Footer"
 import AvailableJobs from "../components/TargetCareerComponents/AvailableJobs"
 import type { JobCardInfo } from "../components/TargetCareerComponents/JobCard"
 import LocationPref from "../components/TargetCareerComponents/AllPrefrences/LocationPref"
@@ -71,8 +73,7 @@ const TargetCareer = () => {
             const { id } = await saved.json()
             localStorage.setItem("planId", id)
 
-            // 3. open the plan page
-            navigate("/roadmap")
+            navigate("/?page=skillanalysis")
         } catch (error) {
             console.error(error)
             alert("تعذر إنشاء الخطة، حاول مرة أخرى")
@@ -82,27 +83,31 @@ const TargetCareer = () => {
     }
 
     return (
-        <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8">
-            <form onSubmit={handleSubmit} className="max-w-5xl mx-auto flex flex-col gap-10">
+        <>
+            <Navbar pageName="الوظيفة المستهدفة" />
+            <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8">
+                <form onSubmit={handleSubmit} className="max-w-5xl mx-auto flex flex-col gap-10">
 
-                <AvailableJobs list={jobs} selectedJob={SelectedJob} onSelectJob={SetSelectedJob} />
+                    <AvailableJobs list={jobs} selectedJob={SelectedJob} onSelectJob={SetSelectedJob} />
 
-                <section className="flex flex-col gap-4">
-                    <h3 className="flex items-center gap-2 font-bold text-white">
-                        <span className="material-symbols-outlined text-cyan-300">tune</span>
-                        تفضيلات بيئة العمل والتدريب
-                    </h3>
-                    <LocationPref />
-                    <TypePref />
-                    <CityPref />
-                    <TimePref />
-                </section>
+                    <section className="flex flex-col gap-4">
+                        <h3 className="flex items-center gap-2 font-bold text-white">
+                            <span className="material-symbols-outlined text-cyan-300">tune</span>
+                            تفضيلات بيئة العمل والتدريب
+                        </h3>
+                        <LocationPref />
+                        <TypePref />
+                        <CityPref />
+                        <TimePref />
+                    </section>
 
-                <button type="submit" disabled={loading} className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer disabled:opacity-50">
-                    {loading ? "جاري التحليل..." : "حفظ"}
-                </button>
-            </form>
-        </main>
+                    <button type="submit" disabled={loading} className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer hover:bg-purple-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        {loading ? "جاري التحليل..." : "حفظ"}
+                    </button>
+                </form>
+            </main>
+            <Footer />
+        </>
     )
 }
 export default TargetCareer
