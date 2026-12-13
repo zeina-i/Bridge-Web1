@@ -1,5 +1,12 @@
 import { useEffect } from 'react'
-import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
+import {
+  HashRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+} from 'react-router-dom'
 
 import JobDetails from './pages/JobDetails'
 import Browse from './pages/Browse'
@@ -12,16 +19,36 @@ import Portfolio from './pages/Portfolio'
 
 function HomePage() {
   const params = new URLSearchParams(window.location.search)
+
   if (params.get('page') === 'dashboard') return <Dashboard />
-  if (params.get('page') === 'contact') return <Navigate to="/contact" replace />
+  if (params.get('page') === 'contact')
+    return <Navigate to="/contact" replace />
   if (params.get('page') === 'cvbuilder') return <CVBuilder />
   if (params.get('page') === 'editprofile') return <EditProfile />
   if (params.get('page') === 'portfolio') return <Portfolio />
+
   const jobId = params.get('job')
   const workerId = params.get('worker')
-  if (workerId) return <Navigate to={`/workers/${encodeURIComponent(workerId)}`} replace />
-  if (jobId) return <Navigate to={`/jobs/${encodeURIComponent(jobId)}`} replace />
-  if (params.get('tab') === 'workers') return <Navigate to="/browse?tab=workers" replace />
+
+  if (workerId)
+    return (
+      <Navigate
+        to={`/workers/${encodeURIComponent(workerId)}`}
+        replace
+      />
+    )
+
+  if (jobId)
+    return (
+      <Navigate
+        to={`/jobs/${encodeURIComponent(jobId)}`}
+        replace
+      />
+    )
+
+  if (params.get('tab') === 'workers')
+    return <Navigate to="/browse?tab=workers" replace />
+
   return <Browse />
 }
 
@@ -37,7 +64,10 @@ function WorkerRoute() {
 
 function AppRoutes() {
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <Routes>
@@ -52,7 +82,11 @@ function AppRoutes() {
 }
 
 function App() {
-  return <HashRouter><AppRoutes /></HashRouter>
+  return (
+    <HashRouter>
+      <AppRoutes />
+    </HashRouter>
+  )
 }
 
 export default App
