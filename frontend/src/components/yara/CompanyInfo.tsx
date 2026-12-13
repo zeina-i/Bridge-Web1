@@ -1,39 +1,24 @@
+import { Link } from 'react-router-dom';
+import { Company } from '../types';
 
+interface CompanyInfoProps {
+  company: Company;
+}
 
-type CompanyInfoProps = {
-  companyName: string;
-  registerNumber: string;
-};
-
-function CompanyInfo({ companyName, registerNumber }: CompanyInfoProps) {
+function CompanyInfo({ company }: CompanyInfoProps) {
   return (
-    <section>
+    <section id="company" aria-label="معلومات الشركة">
       <div className="bg-slate-800 rounded-xl p-5 text-right">
-
         <h2 className="text-lg font-bold">معلومات الشركة</h2>
-
-        <h3 className="text-xl font-bold mt-3">{companyName}</h3>
-
-        <span className="text-green-400 text-sm">
-          ✓ شركة موثّقة
-        </span>
-
+        <h3 className="text-xl font-bold mt-3">{company.name}</h3>
+        <span className="text-green-400 text-sm">بيانات المنشأة</span>
         <p className="text-gray-300 mt-3">
-          أهلاً بك في لوحة تحكم شركتك، يمكنك إدارة الوظائف ومتابعة طلبات التوظيف من هنا
+          {company.description || 'أهلًا بك في لوحة تحكم شركتك، يمكنك إدارة الوظائف ومتابعة طلبات التوظيف من هنا.'}
         </p>
-
-        <p className="text-green-400 text-sm mt-2">
-          رقم السجل: {registerNumber}
-        </p>
-
-        <button className="bg-purple-500 text-white p-3 rounded-lg mt-4">
+        <p className="text-green-400 text-sm mt-2">رقم السجل: {company.registerNumber}</p>
+        <Link to="/post-job" className="inline-block bg-purple-500 hover:bg-purple-600 text-white p-3 rounded-lg mt-4">
           + نشر وظيفة
-        </button>
-
-        <div className="addJob bg-slate-800 p-5 rounded-xl">
-          معلومات الوظيفة
-        </div>
-
+        </Link>
       </div>
     </section>
   );
