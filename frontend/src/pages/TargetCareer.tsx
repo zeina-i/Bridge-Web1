@@ -1,5 +1,6 @@
-import { useEffect, useState, type ComponentProps } from "react"
+import { useState, type ComponentProps } from "react"
 import { useNavigate } from "react-router"
+import useFetch from "../hooks/useFetch"
 import Navbar from "../components/Navbar"
 import Footer from "../components/Footer"
 import AvailableJobs from "../components/TargetCareerComponents/AvailableJobs"
@@ -13,24 +14,10 @@ const MOCK_API = "https://6b1a54fd9db001fe3a895252.mockapi.io"
 const AI_API = "http://localhost:5000/api/skill-gap"
 
 const TargetCareer = () => {
-    const [jobs, setJobs] = useState<JobCardInfo[]>([])
+    const { data: jobs } = useFetch<JobCardInfo[]>(`${MOCK_API}/jobs`)
     const [SelectedJob, SetSelectedJob] = useState("")
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
-
-    const fetchData = async () => {
-        try {
-            const response = await fetch(`${MOCK_API}/jobs`)
-            if (!response.ok) throw new Error(await response.text())
-            setJobs(await response.json())
-        } catch (error) {
-            console.error(error)
-        }
-    }
-
-    useEffect(() => {
-        fetchData()
-    }, [])
 
     const handleSubmit: ComponentProps<"form">["onSubmit"] = async event => {
         event.preventDefault()
@@ -88,7 +75,7 @@ const TargetCareer = () => {
             <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8">
                 <form onSubmit={handleSubmit} className="max-w-5xl mx-auto flex flex-col gap-10">
 
-                    <AvailableJobs list={jobs} selectedJob={SelectedJob} onSelectJob={SetSelectedJob} />
+                    <AvailableJobs list={jobs ?? []} selectedJob={SelectedJob} onSelectJob={SetSelectedJob} />
 
                     <section className="flex flex-col gap-4">
                         <h3 className="flex items-center gap-2 font-bold text-white">
