@@ -73,7 +73,7 @@ app.post("/api/analyze-cv", async (req, res) => {
 app.post("/api/chat", async (req, res) => {
     console.log("\nChat request received.");
 
-    const { message, history } = req.body;
+    const { message, history, cvText } = req.body;
 
     if (!message || !message.trim()) {
         res.status(400).json({ error: "Message is required." });
@@ -102,6 +102,9 @@ app.post("/api/chat", async (req, res) => {
             Keep your answers helpful, natural and clear.
             Respond in the same language used by the user.
 
+            User's CV:
+            ${cvText ?? "Not provided yet."}
+
             Conversation so far:
             ${previousMessages}
 
@@ -122,7 +125,7 @@ app.post("/api/chat", async (req, res) => {
     }
 });
 
-// SKILL GAP ROUTE
+// SCHEMA HELPERS
 const text = { type: "string" };
 const list = (items: object) => ({ type: "array", items });
 const object = (properties: Record<string, object>) => ({
@@ -131,11 +134,18 @@ const object = (properties: Record<string, object>) => ({
     required: Object.keys(properties)
 });
 
+// SKILL GAP ROUTE
 const planSchema = object({
     skills: list(object({
         title: text,
         level: { type: "string", enum: ["none", "basic", "good", "strong"] },
-        evidence: text,
+        evidence: text
+    }))
+});
+
+const tasksSchema = object({
+    plans: list(object({
+        skill: text,
         weeks: { type: "integer" },
         tasks: list(text)
     }))
@@ -152,8 +162,6 @@ type AiSkill = {
     title: string;
     level: keyof typeof levels;
     evidence: string;
-    weeks: number;
-    tasks: string[];
 };
 
 app.post("/api/skill-gap", async (req, res) => {
@@ -167,20 +175,17 @@ app.post("/api/skill-gap", async (req, res) => {
     }
 
     try {
+        // step 1: rate the skills
         const prompt = `
             You are a career coach. Target job: ${job}
-            User preferences: ${JSON.stringify(preferences ?? {})}
 
-            1. List 8 to 12 different skills this job needs.
+            1. List 8 to 10 distinct skills this job needs. No overlapping skills.
             2. Set level for each skill using only the CV:
                none = not mentioned
                basic = listed or studied, no project
                good = used in a project
                strong = used in work or several projects
                Put the proof from the CV in evidence, otherwise leave it empty.
-            3. For each skill with level none or basic, give 2 or 3 short tasks
-               to learn it and the number of weeks, considering the user preferences.
-               For good or strong skills, use 0 weeks and an empty tasks list.
 
             Write in Arabic, but keep technology names in English.
 
@@ -191,11 +196,42 @@ app.post("/api/skill-gap", async (req, res) => {
         const plan = JSON.parse(await askOllama(prompt, planSchema));
 
         const skills = (plan.skills as AiSkill[]).map(s => ({ ...s, ...levels[s.level] }));
+        const weak = skills.filter(s => s.percentage < 70);
+
+        // step 2: write a learning plan for the weak skills
+        let plans: { skill: string; weeks: number; tasks: string[] }[] = [];
+
+        if (weak.length) {
+            const tasksPrompt = `
+                Target job: ${job}
+                User preferences: ${JSON.stringify(preferences ?? {})}
+
+                For EACH of these skills, write a learning plan:
+                ${weak.map(s => s.title).join(", ")}
+
+                Rules:
+                - weeks: a whole number from 1 to 8.
+                - tasks: exactly 3 short, concrete tasks. Never leave tasks empty.
+                - skill: copy the skill name exactly.
+
+                Write in Arabic, but keep technology names in English.
+            `;
+
+            plans = JSON.parse(await askOllama(tasksPrompt, tasksSchema)).plans;
+        }
 
         // one checklist for every weak skill
-        const steps = skills
-            .filter(s => s.percentage < 70)
-            .map(s => ({ skill: s.title, title: s.title, weeks: s.weeks, tasks: s.tasks }));
+        const steps = weak.map(s => {
+            const found = plans.find(p => p.skill === s.title);
+            return {
+                skill: s.title,
+                title: s.title,
+                weeks: Math.max(found?.weeks ?? 2, 1),
+                tasks: found?.tasks?.length
+                    ? found.tasks
+                    : ["ابدأ بالأساسيات", "ابنِ مشروعاً صغيراً", "راجع ما تعلمته"]
+            };
+        });
 
         const owned = skills.filter(s => s.percentage >= 70).length;
         const match = skills.length ? Math.round(owned / skills.length * 100) : 0;
@@ -225,6 +261,8 @@ const reportSchema = object({
 });
 
 app.post("/api/cv-report", async (req, res) => {
+    console.log("\nCV report request received.");
+
     const { cvText } = req.body;
 
     if (!cvText) {
@@ -232,43 +270,45 @@ app.post("/api/cv-report", async (req, res) => {
         return;
     }
 
-    const prompt = `
-        You are a professional CV coach. Analyze this CV.
-        Give a short header and summary.
-        Score ats, language, keywords and projects from 0 to 100.
-        List 2 or 3 strengths and 2 or 3 recommendations.
-        Do not invent information that is not in the CV.
-        Write in Arabic, but keep technology names in English.
+    try {
+        const prompt = `
+            You are a professional CV coach. Analyze this CV.
+            Give a short header and summary.
+            Score ats, language, keywords and projects from 0 to 100.
+            List 2 or 3 strengths and 2 or 3 recommendations.
+            Do not invent information that is not in the CV.
+            Write in Arabic, but keep technology names in English.
 
-        CV:
-        ${cvText}
-    `;
+            CV:
+            ${cvText}
+        `;
 
-    const report = JSON.parse(await askOllama(prompt, reportSchema));
+        const report = JSON.parse(await askOllama(prompt, reportSchema));
 
-    const stats = [
-        { title: "توافق ATS", percentage: report.ats, color: "#67E8F9" },
-        { title: "الصياغة اللغوية", percentage: report.language, color: "#D8B4FE" },
-        { title: "الكلمات التقنية", percentage: report.keywords, color: "#F9A8D4" },
-        { title: "اكتمال المشاريع", percentage: report.projects, color: "#06B6D4" }
-    ];
-    const percent = Math.round(stats.reduce((sum, s) => sum + s.percentage, 0) / stats.length);
+        const stats = [
+            { title: "توافق ATS", percentage: report.ats, color: "#67E8F9" },
+            { title: "الصياغة اللغوية", percentage: report.language, color: "#D8B4FE" },
+            { title: "الكلمات التقنية", percentage: report.keywords, color: "#F9A8D4" },
+            { title: "اكتمال المشاريع", percentage: report.projects, color: "#06B6D4" }
+        ];
+        const percent = Math.round(stats.reduce((sum, s) => sum + s.percentage, 0) / stats.length);
 
-    res.json({
-        analysis: { percent, icon: "verified", header: report.header, text: report.summary, stats },
-        strengths: report.strengths.map((s: { header: string, text: string }) =>
-            ({ ...s, icon: "code" })),
-        recommendations: report.recommendations.map((r: { header: string, text: string, urgency: string }) => ({
-            icon: "terminal",
-            header: r.header,
-            text: r.text,
-            urgency: r.urgency === "high" ? "أولوية عليا" : "أولوية متوسطة",
-            BGcolor: "#D8B4FE",
-            color: "#4C1D95",
-            buttonIcon: "visibility",
-            buttonText: "معاينة التوصية"
-        }))
-    });
+        res.json({
+            analysis: { percent, icon: "verified", header: report.header, text: report.summary, stats },
+            strengths: report.strengths.map((s: { header: string, text: string }) =>
+                ({ ...s, icon: "code" })),
+            recommendations: report.recommendations.map((r: { header: string, text: string, urgency: string }) => ({
+                icon: "terminal",
+                header: r.header,
+                text: r.text,
+                urgency: r.urgency === "high" ? "أولوية عليا" : "أولوية متوسطة"
+            }))
+        });
+        console.log("CV report sent.");
+    } catch (error) {
+        console.error("CV report error:", error);
+        res.status(500).json({ error: "Failed to build the report." });
+    }
 });
 
 // START SERVER
