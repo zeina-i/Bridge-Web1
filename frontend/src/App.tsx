@@ -1,4 +1,5 @@
 ﻿import LandingPage from './pages/LandingPage'
+import CategorySelection from './pages/CategorySelection'
 import JobDetails from './pages/JobDetails'
 import Browse from './pages/Browse'
 import WorkerProfile from './pages/WorkerProfile'
@@ -11,6 +12,7 @@ import Portfolio from './pages/Portfolio'
 function App() {
   const params = new URLSearchParams(window.location.search)
   if (params.get('page') === 'landing') return <LandingPage />
+  if (params.get('page') === 'category') return <CategorySelection />
   if (params.get('page') === 'dashboard') return <Dashboard />
   if (params.get('page') === 'contact') return <Contact />
   if (params.get('page') === 'cvbuilder') return <CVBuilder />
