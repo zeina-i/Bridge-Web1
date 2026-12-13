@@ -46,13 +46,15 @@ const AIChat = () => {
     const ResetChat = () => setMsgList([WELCOME]);
 
     return (
-        <div className="bg-[#1A1A34] rounded-2xl p-4 sm:p-5" dir="rtl">
-            <div className="flex justify-between items-center mb-5">
-                <CardWithIcon
-                    icon="smart_toy"
-                    header="مستشارك جسر الذكي"
-                    text="متصل الآن وجاهز للمساعدة"
-                />
+        <div className="bg-[#1A1A34] rounded-2xl p-3 sm:p-5" dir="rtl">
+            <div className="flex justify-between items-center gap-2 mb-4 sm:mb-5">
+                <div className="flex-1 min-w-0">
+                    <CardWithIcon
+                        icon="smart_toy"
+                        header="مستشارك جسر الذكي"
+                        text="متصل الآن وجاهز للمساعدة"
+                    />
+                </div>
                 <ButtonWithIcon
                     icon="refresh"
                     text=""
@@ -62,13 +64,13 @@ const AIChat = () => {
                 />
             </div>
 
-            <div className="bg-[#080817] rounded-xl p-4 mb-4">
+            <div className="bg-[#080817] rounded-xl p-3 sm:p-4 mb-4 max-h-96 overflow-y-auto">
                 {msgList.map((item, index) => (
                     <div
                         key={index}
                         className={`flex flex-col mb-4 ${item.sender === "User" ? "items-start" : "items-end"}`}>
                         <p className="text-xs text-gray-400 mb-1">{item.sender === "User" ? "أنت" : "مستشارك الذكي"}</p>
-                        <p className={`p-3 rounded-xl max-w-[85%] text-sm whitespace-pre-wrap ${item.sender === "User" ? "bg-purple-300 text-[#1A1A34]" : "bg-[#292943] text-white"}`}>
+                        <p className={`p-3 rounded-xl max-w-[90%] sm:max-w-[85%] text-sm whitespace-pre-wrap ${item.sender === "User" ? "bg-purple-300 text-[#1A1A34]" : "bg-[#292943] text-white"}`}>
                             {item.text}
                         </p>
                     </div>
@@ -76,14 +78,14 @@ const AIChat = () => {
                 {loading && <p className="text-xs text-gray-400">جاري الكتابة...</p>}
             </div>
 
-            <div className="flex items-center bg-[#080817] rounded-xl p-2">
+            <div className="flex items-center gap-2 bg-[#080817] rounded-xl p-2">
                 <input
                     type="text"
                     value={msg}
                     onChange={event => setMsg(event.target.value)}
                     onKeyDown={event => { if (event.key === "Enter") SendMessage(); }}
                     placeholder="اطرح سؤالك لمستشارك الذكي..."
-                    className="bg-transparent flex-1 text-white text-sm px-2 outline-none"
+                    className="bg-transparent flex-1 min-w-0 text-white text-sm px-2 outline-none"
                 />
                 <ButtonWithIcon
                     icon="send"
