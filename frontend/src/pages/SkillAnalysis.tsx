@@ -4,7 +4,7 @@ import Footer from "../components/Footer"
 import CurrentSkillsProgress, { type CurrentSkillsProgressInfo } from "../components/SkillAnalysisComponents/CurrentSkillsProgress"
 import GapsSection from "../components/SkillAnalysisComponents/GapsSection"
 import type { GapCardInfo } from "../components/SkillAnalysisComponents/GapCard"
-
+import useFetch from "../hooks/useFetch"
 const API = "https://6b1a54fd9db001fe3a895252.mockapi.io/Plan"
 
 type Plan = {
@@ -15,24 +15,8 @@ type Plan = {
 }
 
 const SkillAnalysis = () => {
-    const [plan, setPlan] = useState<Plan | null>(null)
     const id = localStorage.getItem("planId")
-
-    useEffect(() => {
-        if (!id) return
-
-        const loadPlan = async () => {
-            const response = await fetch(`${API}/${id}`)
-            if (!response.ok) {
-                alert("تعذر تحميل الخطة")
-                return
-            }
-            setPlan(await response.json())
-        }
-
-        loadPlan()
-    }, [id])
-
+    const { data: plan, setData: setPlan } = useFetch<Plan>(id ? `${API}/${id}` : null)
     const toggleTask = async (stepIndex: number, taskIndex: number) => {
         if (!plan) return
         const updated = structuredClone(plan)
