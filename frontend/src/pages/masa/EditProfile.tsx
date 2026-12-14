@@ -80,10 +80,10 @@ function EditProfile() {
 
   return (
     <main
-      className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 text-white"
+      className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 pb-24 text-white"
       dir="rtl"
     >
-      <header className="mb-6">
+      <header>
         <h1 className="text-2xl font-bold">
           تعديل الملف الشخصي
         </h1>
@@ -92,6 +92,8 @@ function EditProfile() {
           حدّث معلوماتك الشخصية والمهنية
         </p>
       </header>
+
+      <ProfileNav />
 
       <form onSubmit={handleSave}>
         <div className="bg-slate-900 rounded-xl p-4 mb-4">
@@ -146,8 +148,6 @@ function EditProfile() {
           {saving ? "جاري الحفظ..." : "حفظ التعديلات"}
         </button>
       </form>
-
-      <ProfileNav />
     </main>
   );
 }
