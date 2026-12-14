@@ -1,6 +1,6 @@
 interface StatItem {
   label: string;
-  value: number;
+  value: number | string;
   color?: string;
   icon?: string;
   onClick?: () => void;

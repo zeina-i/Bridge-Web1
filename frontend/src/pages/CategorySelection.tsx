@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from 'react-router';
 
 type FilterTab = "all" | "tech" | "vocational" | "business";
 
@@ -114,40 +115,8 @@ function CategorySelection() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[#070717] text-white flex flex-col pb-20"
+      className="flex flex-1 flex-col bg-[#070717] pb-6 text-white"
     >
-      {/* الهيدر العلوي */}
-      <header className="flex items-center justify-between px-4 py-3 bg-[#13172D] border-b border-[#1A1A34]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#1A1A34] border border-purple-300/30 flex items-center justify-center text-purple-300 font-bold text-sm">
-            ج
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-bold text-base text-white">جسر</span>
-              <span className="text-xs text-purple-300">Bridge</span>
-            </div>
-            <p className="text-[11px] text-gray-400">مجالات الوظائف</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="الإشعارات"
-            className="w-9 h-9 rounded-full bg-[#1A1A34] flex items-center justify-center text-gray-300 hover:text-white transition"
-          >
-            🔔
-          </button>
-          <a
-            href="?page=login"
-            aria-label="حسابي"
-            className="w-9 h-9 rounded-full bg-purple-300 text-[#070717] font-bold flex items-center justify-center text-sm"
-          >
-            👤
-          </a>
-        </div>
-      </header>
 
       {/* المحتوى الرئيسي */}
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-6 space-y-5">
@@ -187,12 +156,12 @@ function CategorySelection() {
         {selectedCategory && (
           <div className="bg-[#13172D] border border-cyan-400/40 rounded-xl px-4 py-2.5 text-xs text-cyan-400 flex items-center justify-between">
             <span>تم اختيار مجال: {selectedCategory}</span>
-            <a
-              href="?page=browse"
+            <Link
+              to="/browse"
               className="underline font-bold text-purple-300"
             >
               الانتقال للوظائف ←
-            </a>
+            </Link>
           </div>
         )}
 
@@ -245,39 +214,6 @@ function CategorySelection() {
         </section>
       </main>
 
-      {/* شريط التنقل السفلي */}
-      <nav className="fixed bottom-0 inset-x-0 bg-[#13172D] border-t border-[#1A1A34] px-4 py-2">
-        <div className="max-w-2xl mx-auto grid grid-cols-4 text-center text-xs">
-          <a
-            href="?page=landing"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>🏠</span>
-            <span>الرئيسية</span>
-          </a>
-          <a
-            href="?page=categories"
-            className="flex flex-col items-center gap-1 text-purple-300 font-bold py-1"
-          >
-            <span>❖</span>
-            <span>الفئات</span>
-          </a>
-          <a
-            href="?page=browse"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>🔍</span>
-            <span>البحث</span>
-          </a>
-          <a
-            href="?page=login"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>👤</span>
-            <span>حسابي</span>
-          </a>
-        </div>
-      </nav>
     </div>
   );
 }
