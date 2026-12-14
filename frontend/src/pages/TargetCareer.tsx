@@ -9,7 +9,7 @@ import LocationPref from "../components/TargetCareerComponents/AllPrefrences/Loc
 import TypePref from "../components/TargetCareerComponents/AllPrefrences/TypePref"
 import CityPref from "../components/TargetCareerComponents/AllPrefrences/CityPref"
 import TimePref from "../components/TargetCareerComponents/AllPrefrences/TimePref"
-
+import useCvText from "../hooks/useCvText"
 const MOCK_API = "https://6b1a54fd9db001fe3a895252.mockapi.io"
 const AI_API = "http://localhost:5000/api/skill-gap"
 
@@ -25,7 +25,7 @@ const TargetCareer = () => {
         const preferences = Object.fromEntries(new FormData(event.currentTarget))
         delete preferences.job
 
-        const cvText = localStorage.getItem("cvText")
+        const cvText = useCvText()
         if (!cvText) {
             alert("الرجاء رفع السيرة الذاتية أولاً")
             return
