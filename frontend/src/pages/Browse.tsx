@@ -60,7 +60,7 @@ function Browse() {
 
   return (
     <PageLayout title="تصفح الوظائف">
-      <h1 className="text-xl font-bold md:hidden">تصفح الوظائف</h1>
+      <h1 className="text-xl font-bold">تصفح الوظائف</h1>
       <div className="flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
         {tabs.map(tab => (
           <Button key={tab.value} text={tab.label} icon={tab.icon} aria-pressed={activeTab === tab.value}

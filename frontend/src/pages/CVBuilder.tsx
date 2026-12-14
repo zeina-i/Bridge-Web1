@@ -4,12 +4,11 @@ import ExperienceSection from "../components/cv/ExperienceSection";
 import ProjectsSection from "../components/cv/ProjectsSection";
 import CertificatesSection from "../components/cv/CertificatesSection";
 import LanguagesSection from "../components/cv/LanguagesSection";
-import BottomNav from "../components/dashboard/BottomNav";
 
 function CVBuilder() {
   return (
-    <div
-      className="min-h-screen bg-slate-950 text-white p-4 pb-24"
+    <main
+      className="mx-auto w-full max-w-3xl flex-1 p-4 text-white"
       dir="rtl"
     >
       <header className="mb-6">
@@ -34,8 +33,7 @@ function CVBuilder() {
 
       <LanguagesSection />
 
-      <BottomNav activePage="cvbuilder" />
-    </div>
+    </main>
   );
 }
 
