@@ -36,7 +36,7 @@ function PostListing({ onClose, onCreated }: PostListingProps) {
     }
     setSaving(true)
     setError('')
-    const record = { ...data, email, phone, createdAt: new Date().toISOString() }
+    const record = { ...data, email, phone, rating: 0, createdAt: new Date().toISOString() }
     const saved: Listing | null = await postListing(WORKERS_API_URL, record).catch(() => null)
     setSaving(false)
     if (saved?.id) onCreated(saved)

@@ -45,7 +45,7 @@ function WorkerContent({ worker, workerId }: { worker: Worker; workerId: string 
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#121221]/25 p-3">
-          <p className="flex flex-wrap items-center gap-2 text-xs">{Number(worker.rating) > 0 ? <><Icon name="star" /><span className="text-xl font-bold">{worker.rating}</span>{(worker.reviewCount != null || worker.reviews) && <span className="text-[#ccc3d3]">({worker.reviewCount ?? worker.reviews?.length} تقييم)</span>}</> : 'لا توجد تقييمات بعد'}</p>
+          <p className="flex flex-wrap items-center gap-2 text-xs">{Number(worker.rating) > 0 && Number(worker.rating) <= 5 ? <><Icon name="star" /><span className="text-xl font-bold">{worker.rating}</span>{(worker.reviewCount != null || worker.reviews) && <span className="text-[#ccc3d3]">({worker.reviewCount ?? worker.reviews?.length} تقييم)</span>}</> : 'لا توجد تقييمات بعد'}</p>
           {worker.verified && <span className="inline-flex items-center gap-1 text-xs text-[#75d4e8]"><Icon name="shield" size={16} />هوية وخدمة موثقة</span>}
         </div>
       </section>

@@ -59,7 +59,7 @@ function Browse() {
           icon="worker" subtitleIcon="briefcase" buttonText="عرض الملف" to={`/workers/${encodeURIComponent(item.id)}`}
           details={[
             { text: item.city, color: 'text-[#75d4e8]', icon: 'location' },
-            { text: item.rating == null ? null : `التقييم: ${item.rating}`, color: 'text-[#d7baff]', icon: 'star' },
+            { text: Number(item.rating) > 0 && Number(item.rating) <= 5 ? `التقييم: ${item.rating}` : null, color: 'text-[#d7baff]', icon: 'star' },
           ]} />
       ))}
 
