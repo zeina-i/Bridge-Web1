@@ -19,8 +19,8 @@ function Header({ title = 'Employer Dashboard', back = false, activePage = '' }:
         </Link>
       ) : (
         <div className="flex gap-6">
-          <a href="#company" aria-label="معلومات الشركة" title="معلومات الشركة" className="text-purple-400 text-2xl hover:text-white">🏢</a>
-          <a href="#activities" aria-label="آخر النشاطات" title="آخر النشاطات" className="text-2xl text-gray-400 hover:text-white">🔔</a>
+          <button type="button" onClick={() => document.getElementById('company')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label="معلومات الشركة" title="معلومات الشركة" className="cursor-pointer text-purple-400 text-2xl hover:text-white">🏢</button>
+          <button type="button" onClick={() => document.getElementById('activities')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label="آخر النشاطات" title="آخر النشاطات" className="cursor-pointer text-2xl text-gray-400 hover:text-white">🔔</button>
         </div>
       )}
 
