@@ -1,0 +1,56 @@
+[
+  {
+    "icon": "terminal",
+    "header": "مطور واجهات أمامية مبتدئ",
+    "text": "Junior Front-End Developer",
+    "category": "WEB",
+    "demand": "عالي جداً (+28%)",
+    "salary": "6,000 - 9,000 ₪",
+    "keywords": ["React.js", "TypeScript", "Tailwind CSS", "Git & CI/CD"]
+  },
+  {
+    "icon": "dns",
+    "header": "مهندس برمجيات واجهات خلفية",
+    "text": "Backend Engineer",
+    "category": "WEB",
+    "demand": "18 فرصة تدريب وتوظيف",
+    "salary": "7,500 - 11,000 ₪",
+    "keywords": ["Node.js", "PostgreSQL", "REST API", "Docker"]
+  },
+  {
+    "icon": "shield",
+    "header": "أخصائي أمن سيبراني واختبار اختراق",
+    "text": "Cybersecurity Specialist",
+    "category": "CYBER",
+    "demand": "طلب استراتيجي وطني",
+    "salary": "9,000 - 14,000 ₪",
+    "keywords": ["SOC Analysis", "OWASP Top 10", "Network Security", "Linux"]
+  },
+  {
+    "icon": "design_services",
+    "header": "مصمم واجهات وتجربة مستخدم",
+    "text": "UI/UX Product Designer",
+    "category": "WEB",
+    "demand": "12 فرصة تدريبية",
+    "salary": "6,500 - 10,000 ₪",
+    "keywords": ["Figma", "User Journey", "Design Systems", "Prototyping"]
+  },
+  {
+    "icon": "analytics",
+    "header": "محلل بيانات",
+    "text": "Data Analyst",
+    "category": "DATA",
+    "demand": "طلب متزايد",
+    "salary": "7,000 - 10,500 ₪",
+    "keywords": ["Python", "SQL", "Power BI", "Excel"]
+  },
+  {
+    "icon": "lan",
+    "header": "مهندس أنظمة وشبكات",
+    "text": "Systems Engineer",
+    "category": "SYSTEMS",
+    "demand": "طلب مستقر",
+    "salary": "7,000 - 11,000 ₪",
+    "keywords": ["Linux", "Windows Server", "Networking", "AWS"]
+  }
+]
