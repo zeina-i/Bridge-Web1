@@ -1,7 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { useGoogleLogin } from '@react-oauth/google'
-
 import { accountPath, type UserRole } from '../../utils/session'
 
 interface StoredUser {
@@ -155,63 +153,7 @@ export default function LoginRegister() {
     finishLogin(newUser, true)
   }
 
-  const handleGoogleSuccess = async (tokenResponse: { access_token?: string }) => {
-    clearMessages()
-    if (!tokenResponse.access_token) {
-      setErrorMsg('تعذر إتمام تسجيل الدخول عبر Google')
-      return
-    }
-
-    try {
-      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-        headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-      })
-      const profile = (await res.json()) as { email?: string; name?: string; sub?: string }
-      const googleEmail = (profile.email || '').trim().toLowerCase()
-
-      if (!googleEmail) {
-        setErrorMsg('تعذر الحصول على البريد الإلكتروني من حساب Google')
-        return
-      }
-
-      const latestUsers = loadSavedUsers()
-      const existingUser = latestUsers.find((u) => u.identifier.toLowerCase() === googleEmail)
-
-      if (existingUser) {
-        finishLogin(existingUser, true)
-        return
-      }
-
-      const assignedRole: UserRole = mode === 'register' ? role : 'student'
-      const newGoogleUser: StoredUser = {
-        ownerId: profile.sub || crypto.randomUUID(),
-        identifier: googleEmail,
-        role: assignedRole,
-        fullName: profile.name?.trim() || googleEmail.split('@')[0],
-        provider: 'google',
-      }
-
-      const updatedUsers = [...latestUsers, newGoogleUser]
-      saveUsersList(updatedUsers)
-      setUsers(updatedUsers)
-      finishLogin(newGoogleUser, true)
-    } catch {
-      setErrorMsg('حدث خطأ أثناء التحقق من حساب Google')
-    }
-  }
-
-  const triggerGoogleLogin = useGoogleLogin({
-    onSuccess: handleGoogleSuccess,
-    onError: () => {
-      clearMessages()
-      setErrorMsg('تم إلغاء أو فشل تسجيل الدخول عبر Google')
-    },
-  })
-
-  const handlePortalLogin = (provider: string) => {
-    clearMessages()
-    setErrorMsg('الدخول عبر ' + provider + ' غير متاح في النسخة الحالية.')
-  }
+ 
 
   void users
 
@@ -382,30 +324,6 @@ export default function LoginRegister() {
           </button>
         </form>
 
-        <div className="flex items-center gap-3 text-xs text-zinc-500">
-          <div className="h-px flex-1 bg-zinc-800" />
-          <span>أو عبر</span>
-          <div className="h-px flex-1 bg-zinc-800" />
-        </div>
-
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => handlePortalLogin('البوابة الجامعية / نفاذ')}
-            className="w-full rounded-xl border border-zinc-800 bg-[#181624] py-2.5 px-4 text-xs font-medium text-zinc-200 hover:border-purple-400/60 flex items-center justify-center gap-2"
-          >
-            <span>🏛️</span>
-            <span>الدخول عبر البوابة الجامعية / نفاذ</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerGoogleLogin()}
-            className="w-full rounded-xl border border-zinc-800 bg-[#181624] py-2.5 px-4 text-xs font-medium text-zinc-200 hover:border-purple-400/60 flex items-center justify-center gap-2"
-          >
-            <span>G</span>
-            <span>المتابعة باستخدام Google</span>
-          </button>
-        </div>
 
         <p className="text-center text-xs text-zinc-400">
           {mode === 'login' ? 'ليس لديك حساب؟ ' : 'لديك حساب بالفعل؟ '}
