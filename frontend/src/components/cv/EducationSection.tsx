@@ -1,4 +1,21 @@
+import { useEffect, useState } from "react";
+
+const PROFILE_API_URL =
+  "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
+
 export default function EducationSection() {
+  const [education, setEducation] = useState<any>(null);
+
+  useEffect(() => {
+    fetch(PROFILE_API_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        setEducation(data[0]?.education?.[0]);
+      });
+  }, []);
+
+  if (!education) return null;
+
   return (
     <div className="bg-slate-900 rounded-2xl p-4 mb-6">
       <h2 className="text-xl font-bold mb-4">
@@ -7,20 +24,8 @@ export default function EducationSection() {
 
       <div className="bg-slate-800 rounded-xl p-4">
         <h3 className="font-bold text-lg">
-          بكالوريوس علوم الحاسب والمعلومات
+          {education.degree}
         </h3>
-
-        <p className="text-slate-400 mt-2">
-          جامعة الملك سعود
-        </p>
-
-        <p className="text-slate-400 mt-2">
-          2021 - 2025
-        </p>
-
-        <div className="mt-3 inline-block bg-slate-700 px-3 py-1 rounded">
-          4.75 / 5.00
-        </div>
       </div>
     </div>
   );
