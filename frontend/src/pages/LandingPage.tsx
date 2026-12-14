@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 
 interface StatItem {
   value: string;
@@ -40,8 +41,8 @@ const features: FeatureItem[] = [
 ];
 
 function LandingPage() {
+  const navigate = useNavigate();
   const [searchText, setSearchText] = useState<string>("");
-  const [message, setMessage] = useState<string>("");
 
   function handleSearchChange(event: ChangeEvent<HTMLInputElement>): void {
     setSearchText(event.target.value);
@@ -49,32 +50,12 @@ function LandingPage() {
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setMessage(
-      searchText ? `بحث عن: ${searchText}` : "الرجاء إدخال كلمة للبحث"
-    );
-  }
-
-  function handleActionClick(actionName: string): void {
-    setMessage(actionName);
+    const query = searchText.trim();
+    navigate(query ? `/search?q=${encodeURIComponent(query)}` : '/search');
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#070717] text-white flex flex-col">
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[#1A1A34] bg-[#13172D]">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-base text-purple-300">جسر</span>
-          <span className="text-gray-500">|</span>
-          <span className="text-sm text-gray-300">Bridge</span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => handleActionClick("تم الضغط على: دخول")}
-          className="px-4 py-1.5 rounded-lg bg-purple-300 text-[#070717] text-sm font-bold hover:bg-purple-400 transition"
-        >
-          دخول
-        </button>
-      </header>
+    <div dir="rtl" className="flex flex-1 flex-col bg-[#070717] text-white">
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-8">
         <section className="text-center space-y-3">
@@ -95,6 +76,7 @@ function LandingPage() {
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
+              aria-label="ابحث عن فرصة"
               value={searchText}
               onChange={handleSearchChange}
               placeholder="ابحث عن وظيفة، مهارة، شركة أو تخصص..."
@@ -109,27 +91,19 @@ function LandingPage() {
           </form>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleActionClick("تم الضغط على: تصفح الوظائف")}
+            <Link
+              to="/browse"
               className="px-5 py-2 rounded-xl bg-purple-300 text-[#070717] text-sm font-bold hover:bg-purple-400 transition"
             >
               تصفح الوظائف
-            </button>
-            <button
-              type="button"
-              onClick={() => handleActionClick("تم الضغط على: استكشف الفئات")}
+            </Link>
+            <Link
+              to="/categories"
               className="px-5 py-2 rounded-xl bg-[#1A1A34] border border-pink-300/40 text-pink-200 text-sm font-medium hover:bg-pink-300 hover:text-[#070717] transition"
             >
               استكشف الفئات
-            </button>
+            </Link>
           </div>
-
-          {message && (
-            <p className="text-center text-sm text-cyan-400 bg-[#070717] border border-[#1A1A34] rounded-xl py-2 px-3">
-              {message}
-            </p>
-          )}
         </section>
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gradient-to-r from-[#1A1A34] to-[#13172D] border border-[#1A1A34] rounded-2xl p-5 text-center">
@@ -163,55 +137,6 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#1A1A34] bg-[#13172D] mt-10">
-        <div className="max-w-4xl mx-auto px-4 py-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-right">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-base text-purple-300">جسر</span>
-              <span className="text-gray-500">|</span>
-              <span className="text-sm text-gray-300">Bridge</span>
-            </div>
-            <p className="text-xs text-gray-300 leading-relaxed">
-              منصة تربط الباحثين عن عمل وأصحاب المهارات بأصحاب الفرص المهنية
-              والشركات المعتمدة بسهولة وموثوقية.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="text-sm font-bold text-purple-300">تواصل معنا</h3>
-            <p className="text-xs text-gray-300">
-              هل تحتاج إلى مساعدة؟{" "}
-              <button
-                type="button"
-                onClick={() => handleActionClick("تواصل مع فريق جسر")}
-                className="text-purple-300 underline hover:text-cyan-400 transition"
-              >
-                تواصل مع فريق جسر
-              </button>
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-gray-300">
-              <button
-                type="button"
-                onClick={() => handleActionClick("عن المنصة")}
-                className="hover:text-purple-300 transition"
-              >
-                عن المنصة
-              </button>
-              <button
-                type="button"
-                onClick={() => handleActionClick("الشروط والأحكام")}
-                className="hover:text-purple-300 transition"
-              >
-                الشروط والأحكام
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-[#1A1A34] py-3 px-4 text-center text-xs text-gray-400">
-          © 2026 جسر. جميع الحقوق محفوظة.
-        </div>
-      </footer>
     </div>
   );
 }

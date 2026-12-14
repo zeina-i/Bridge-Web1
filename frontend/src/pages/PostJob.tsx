@@ -90,9 +90,12 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
           {saveError && <Message type="error">{saveError}</Message>}
           {published && <>
             <Message>{`تم نشر وظيفة "${published.title}" بنجاح.`}</Message>
-            {fromBrowse
-              ? <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />
-              : onSelect && <Link to="/applicants" onClick={() => onSelect({ jobId: published.id })} className="text-cyan-300 underline mb-3 block">عرض المتقدمين على هذه الوظيفة</Link>}
+            <div className="flex flex-wrap gap-2">
+              {fromBrowse && <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />}
+              <Link to={`/applicants?jobId=${encodeURIComponent(published.id)}`} onClick={() => onSelect?.({ jobId: published.id })} className="inline-flex min-h-10 items-center rounded-lg bg-slate-700 px-4 text-sm font-semibold text-white hover:bg-slate-600">
+                عرض المتقدمين على هذه الوظيفة
+              </Link>
+            </div>
           </>}
           <div className="flex flex-wrap gap-3 mt-5">
             <Button type="submit" text={saving ? 'جاري النشر...' : 'نشر الوظيفة'} />
@@ -104,7 +107,10 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
   );
 
   if (fromBrowse) {
-    return <PageLayout title="نشر وظيفة" backTo="/browse" backText="العودة لتصفح الوظائف">{content}</PageLayout>;
+    return <PageLayout title="نشر وظيفة" backTo="/browse" backText="العودة لتصفح الوظائف">
+      <Button to="/applicants" text="إدارة المتقدمين" className="self-start bg-[#292839]! text-[#e3e0f7]!" />
+      {content}
+    </PageLayout>;
   }
 
   return (
