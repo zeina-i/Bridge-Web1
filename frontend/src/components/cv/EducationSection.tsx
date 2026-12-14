@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
 
+type Education = { degree: string };
+
 export default function EducationSection() {
-  const [education, setEducation] = useState<any>(null);
+  const [education, setEducation] = useState<Education | null>(null);
 
   useEffect(() => {
     fetch(PROFILE_API_URL)
       .then((res) => res.json())
-      .then((data) => {
-        setEducation(data[0]?.education?.[0]);
+      .then((data: { education?: Education[] }[]) => {
+        setEducation(data[0]?.education?.[0] ?? null);
       });
   }, []);
 

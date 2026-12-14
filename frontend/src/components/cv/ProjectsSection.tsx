@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
 
+type Project = { title: string; category: string };
+
 export default function ProjectsSection() {
-  const [project, setProject] = useState<any>(null);
+  const [project, setProject] = useState<Project | null>(null);
 
   useEffect(() => {
     fetch(PROFILE_API_URL)
       .then((res) => res.json())
-      .then((data) => {
-        setProject(data[0]?.projects?.[0]);
+      .then((data: { projects?: Project[] }[]) => {
+        setProject(data[0]?.projects?.[0] ?? null);
       });
   }, []);
 

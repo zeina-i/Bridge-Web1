@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 
 type UserRole = 'student' | 'employer'
 
@@ -15,6 +16,7 @@ const DEMO_USERS: DemoUser[] = [
 ]
 
 export default function LoginRegister() {
+  const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [role, setRole] = useState<UserRole>('student')
   const [fullName, setFullName] = useState<string>('')
@@ -24,6 +26,17 @@ export default function LoginRegister() {
   const [rememberMe, setRememberMe] = useState<boolean>(true)
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [successMsg, setSuccessMsg] = useState<string>('')
+
+  function finishLogin(user: DemoUser, remember: boolean) {
+    localStorage.removeItem('bridgeUser')
+    localStorage.removeItem('bridgeRole')
+    sessionStorage.removeItem('bridgeUser')
+    sessionStorage.removeItem('bridgeRole')
+    const storage = remember ? localStorage : sessionStorage
+    storage.setItem('bridgeUser', user.identifier)
+    storage.setItem('bridgeRole', user.role)
+    navigate(user.role === 'employer' ? '/dashboard' : '/account', { replace: true })
+  }
 
   const clearMessages = () => {
     setErrorMsg('')
@@ -70,15 +83,7 @@ export default function LoginRegister() {
         return
       }
 
-      if (rememberMe) {
-        localStorage.setItem('bridgeUser', matchedUser.identifier)
-        localStorage.setItem('bridgeRole', matchedUser.role)
-      } else {
-        sessionStorage.setItem('bridgeUser', matchedUser.identifier)
-        sessionStorage.setItem('bridgeRole', matchedUser.role)
-      }
-
-      setSuccessMsg(`أهلاً بك! تم تسجيل الدخول بنجاح (${matchedUser.identifier})`)
+      finishLogin(matchedUser, rememberMe)
       return
     }
 
@@ -94,9 +99,7 @@ export default function LoginRegister() {
       role,
       fullName: fullName.trim(),
     })
-    localStorage.setItem('bridgeUser', cleanId)
-    localStorage.setItem('bridgeRole', role)
-    setSuccessMsg('تم إنشاء الحساب وتسجيل الدخول بنجاح')
+    finishLogin({ identifier: cleanId, password: cleanPass, role }, true)
   }
 
   const handleSocialLogin = (provider: string) => {
@@ -108,24 +111,7 @@ export default function LoginRegister() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#12101c] text-white flex flex-col justify-between">
-      {/* الهيدر العلوي */}
-      <header className="flex items-center justify-between px-5 py-4 border-b border-zinc-800/70">
-        <a href="?page=landing" className="flex items-center gap-2 font-bold text-lg">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-purple-400/20 text-purple-300 text-sm">
-            ج
-          </span>
-          <span>جسر</span>
-          <span className="text-xs font-normal text-purple-300">Bridge</span>
-        </a>
-        <a
-          href="?page=editprofile"
-          className="h-9 w-9 rounded-full bg-[#1e1b2e] border border-zinc-700 flex items-center justify-center text-sm text-purple-300"
-          title="حسابي"
-        >
-          👤
-        </a>
-      </header>
+    <div dir="rtl" className="flex flex-1 flex-col bg-[#12101c] text-white">
 
       {/* المحتوى الرئيسي */}
       <main className="w-full max-w-md mx-auto px-4 py-6 space-y-5">
@@ -137,6 +123,7 @@ export default function LoginRegister() {
           <h1 className="text-2xl font-bold">
             {mode === 'login' ? 'تسجيل الدخول إلى جسر' : 'إنشاء حساب في جسر'}
           </h1>
+          <p className="text-xs text-amber-200">تسجيل تجريبي للمشروع. الحسابات الجديدة متاحة حتى تحديث الصفحة.</p>
           <p className="text-xs text-zinc-400">
             {mode === 'login'
               ? 'أهلاً بك مجدداً، سجّل دخولك لمتابعة فرصك ومسارك المهني'
@@ -338,25 +325,6 @@ export default function LoginRegister() {
         </p>
       </main>
 
-      {/* شريط التنقل السفلي المتوافق مع نظام ?page= */}
-      <nav className="grid grid-cols-4 border-t border-zinc-800 bg-[#181624] py-2.5 text-center text-[11px] text-zinc-400">
-        <a href="?page=landing" className="flex flex-col items-center gap-1 hover:text-white">
-          <span>🌐</span>
-          <span>الرئيسية</span>
-        </a>
-        <a href="?page=category" className="flex flex-col items-center gap-1 hover:text-white">
-          <span>⊞</span>
-          <span>التصنيفات</span>
-        </a>
-        <a href="?page=advanced" className="flex flex-col items-center gap-1 hover:text-white">
-          <span>🔍</span>
-          <span>البحث</span>
-        </a>
-        <a href="?page=login" className="flex flex-col items-center gap-1 text-purple-300 font-semibold">
-          <span>👤</span>
-          <span>حسابي</span>
-        </a>
-      </nav>
     </div>
   )
 }
