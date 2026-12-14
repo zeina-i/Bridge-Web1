@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CvData } from "../../pages/CVBuilder";
+import type { CvData } from "../../../pages/masa/CVBuilder";
 
 import { getCurrentProfile } from '../../../api/profileApi';
 
@@ -20,29 +20,10 @@ export default function ProgressCard({
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
-<<<<<<< HEAD:frontend/src/components/cv/ProgressCard.tsx
-    let active = true;
-
-    fetch(PROFILE_API_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!active) return;
-        const firstRecord = Array.isArray(data) ? data[0] : data;
-        setStatus(firstRecord?.cvStatus || "");
-      })
-      .catch(() => {
-        if (active) setStatus("");
-      });
-
-    return () => {
-      active = false;
-    };
-=======
     getCurrentProfile<{ cvStatus?: string }>()
       .then((data) => {
         setStatus(data.cvStatus || "");
       }).catch(console.error);
->>>>>>> origin/main:frontend/src/components/masa/cv/ProgressCard.tsx
   }, []);
 
   const clampedProgress = Math.max(0, Math.min(100, progress));

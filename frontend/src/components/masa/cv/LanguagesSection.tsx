@@ -1,15 +1,11 @@
 import { useState, type FormEvent } from "react";
-import type { CvItem } from "../../pages/CVBuilder";
+import type { CvItem } from "../../../pages/masa/CVBuilder";
 
-<<<<<<< HEAD:frontend/src/components/cv/LanguagesSection.tsx
 interface LanguagesSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
   onRemove: (id: string) => void;
 }
-=======
-import { getCurrentProfile } from '../../../api/profileApi';
->>>>>>> origin/main:frontend/src/components/masa/cv/LanguagesSection.tsx
 
 export default function LanguagesSection({
   items,
@@ -21,7 +17,6 @@ export default function LanguagesSection({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
 
-<<<<<<< HEAD:frontend/src/components/cv/LanguagesSection.tsx
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = languageName.trim();
@@ -41,14 +36,6 @@ export default function LanguagesSection({
     setNotes("");
     setError("");
   };
-=======
-  useEffect(() => {
-    getCurrentProfile<{ languages?: string[] }>()
-      .then((data) => {
-        setLanguages(data.languages || []);
-      }).catch(console.error);
-  }, []);
->>>>>>> origin/main:frontend/src/components/masa/cv/LanguagesSection.tsx
 
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">

@@ -1,19 +1,8 @@
 import { useEffect, useState } from "react";
-<<<<<<< HEAD:frontend/src/pages/Dashboard.tsx
 import { Link } from "react-router-dom";
-import ProfileNav from "../components/dashboard/ProfileNav";
-=======
-import StatsCard from "../../components/masa/dashboard/StatsCard";
-import QuickActions from "../../components/masa/dashboard/QuickActions";
->>>>>>> origin/main:frontend/src/pages/masa/Dashboard.tsx
+import ProfileNav from "../../components/masa/dashboard/ProfileNav";
 
 import { getCurrentProfile } from '../../api/profileApi';
-
-type Profile = {
-  name: string;
-  projectsCount: number | string;
-  cvStatus: string;
-};
 
 const CV_STORAGE_KEY = "bridge_web1_cv_data_v1";
 
@@ -55,7 +44,6 @@ function getLocalCvProgress(): number {
 }
 
 export default function Dashboard() {
-<<<<<<< HEAD:frontend/src/pages/Dashboard.tsx
   const [profile, setProfile] = useState<MockProfileData | null>(null);
   const [cvProgress] = useState<number>(() => getLocalCvProgress());
   const [loading, setLoading] = useState(true);
@@ -63,8 +51,7 @@ export default function Dashboard() {
   useEffect(() => {
     let active = true;
 
-    fetch(PROFILE_API_URL)
-      .then((res) => res.json())
+    getCurrentProfile<MockProfileData>()
       .then((data) => {
         if (!active) return;
         const records = Array.isArray(data)
@@ -82,14 +69,6 @@ export default function Dashboard() {
     return () => {
       active = false;
     };
-=======
-  const [profile, setProfile] = useState<Profile | null>(null);
-
-  useEffect(() => {
-    getCurrentProfile<Profile>()
-      .then(setProfile)
-      .catch((err) => console.error(err));
->>>>>>> origin/main:frontend/src/pages/masa/Dashboard.tsx
   }, []);
 
   const activeProjectsCount =

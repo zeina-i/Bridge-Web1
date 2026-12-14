@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import type { CvItem } from "../../pages/CVBuilder";
+import type { CvItem } from "../../../pages/masa/CVBuilder";
 
-<<<<<<< HEAD:frontend/src/components/cv/ProjectsSection.tsx
 interface ProjectsSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -25,21 +24,6 @@ export default function ProjectsSection({
       setError("يرجى تعبئة اسم المشروع قبل الإضافة.");
       return;
     }
-=======
-import { getCurrentProfile } from '../../../api/profileApi';
-
-type Project = { title: string; category: string };
-
-export default function ProjectsSection() {
-  const [project, setProject] = useState<Project | null>(null);
-
-  useEffect(() => {
-    getCurrentProfile<{ projects?: Project[] }>()
-      .then((data) => {
-        setProject(data.projects?.[0] ?? null);
-      }).catch(console.error);
-  }, []);
->>>>>>> origin/main:frontend/src/components/masa/cv/ProjectsSection.tsx
 
     onAdd({
       title: trimmed,

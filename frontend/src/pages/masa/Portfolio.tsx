@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
-<<<<<<< HEAD:frontend/src/pages/Portfolio.tsx
-import PortfolioStats from "../components/portfolio/PortfolioStats";
-import ProjectCard, { type PortfolioProject } from "../components/portfolio/ProjectCard";
-import ContactCard from "../components/portfolio/ContactCard";
-import ProfileNav from "../components/dashboard/ProfileNav";
-=======
 import PortfolioStats from "../../components/masa/portfolio/PortfolioStats";
-import ProjectCard from "../../components/masa/portfolio/ProjectCard";
+import ProjectCard, { type PortfolioProject } from "../../components/masa/portfolio/ProjectCard";
 import ContactCard from "../../components/masa/portfolio/ContactCard";
 import ProfileNav from "../../components/masa/dashboard/ProfileNav";
->>>>>>> origin/main:frontend/src/pages/masa/Portfolio.tsx
 
 import { getCurrentProfile } from '../../api/profileApi';
 

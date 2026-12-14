@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import type { CvItem } from "../../pages/CVBuilder";
+import type { CvItem } from "../../../pages/masa/CVBuilder";
 
-<<<<<<< HEAD:frontend/src/components/cv/EducationSection.tsx
 interface EducationSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -25,21 +24,6 @@ export default function EducationSection({
       setError("يرجى تعبئة التخصص أو الدرجة العلمية قبل الإضافة.");
       return;
     }
-=======
-import { getCurrentProfile } from '../../../api/profileApi';
-
-type Education = { degree: string };
-
-export default function EducationSection() {
-  const [education, setEducation] = useState<Education | null>(null);
-
-  useEffect(() => {
-    getCurrentProfile<{ education?: Education[] }>()
-      .then((data) => {
-        setEducation(data.education?.[0] ?? null);
-      }).catch(console.error);
-  }, []);
->>>>>>> origin/main:frontend/src/components/masa/cv/EducationSection.tsx
 
     onAdd({
       title: trimmedDegree,

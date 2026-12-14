@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import type { CvItem } from "../../pages/CVBuilder";
+import type { CvItem } from "../../../pages/masa/CVBuilder";
 
-<<<<<<< HEAD:frontend/src/components/cv/CertificatesSection.tsx
 interface CertificatesSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -25,21 +24,6 @@ export default function CertificatesSection({
       setError("يرجى تعبئة اسم الشهادة قبل الإضافة.");
       return;
     }
-=======
-import { getCurrentProfile } from '../../../api/profileApi';
-
-type Certificate = { name: string };
-
-export default function CertificatesSection() {
-  const [certificate, setCertificate] = useState<Certificate | null>(null);
-
-  useEffect(() => {
-    getCurrentProfile<{ certificates?: Certificate[] }>()
-      .then((data) => {
-        setCertificate(data.certificates?.[0] ?? null);
-      }).catch(console.error);
-  }, []);
->>>>>>> origin/main:frontend/src/components/masa/cv/CertificatesSection.tsx
 
     onAdd({
       title: trimmed,

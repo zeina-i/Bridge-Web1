@@ -1,15 +1,11 @@
 import { useState, type FormEvent } from "react";
-import type { CvItem } from "../../pages/CVBuilder";
+import type { CvItem } from "../../../pages/masa/CVBuilder";
 
-<<<<<<< HEAD:frontend/src/components/cv/ExperienceSection.tsx
 interface ExperienceSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
   onRemove: (id: string) => void;
 }
-=======
-import { getCurrentProfile } from '../../../api/profileApi';
->>>>>>> origin/main:frontend/src/components/masa/cv/ExperienceSection.tsx
 
 export default function ExperienceSection({
   items,
@@ -21,7 +17,6 @@ export default function ExperienceSection({
   const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
 
-<<<<<<< HEAD:frontend/src/components/cv/ExperienceSection.tsx
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = roleTitle.trim();
@@ -41,14 +36,6 @@ export default function ExperienceSection({
     setSummary("");
     setError("");
   };
-=======
-  useEffect(() => {
-    getCurrentProfile<{ experience?: string }>()
-      .then((data) => {
-        setExperience(data.experience || "");
-      }).catch(console.error);
-  }, []);
->>>>>>> origin/main:frontend/src/components/masa/cv/ExperienceSection.tsx
 
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">

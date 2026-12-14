@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const CV_STORAGE_KEY = "bridge_web1_cv_data_v1";
 
@@ -13,28 +13,22 @@ interface StoredCvData {
 }
 
 export default function PortfolioStats({ projectsCount }: PortfolioStatsProps) {
-  const [cvCounts, setCvCounts] = useState({
-    experience: 0,
-    certificates: 0,
-    languages: 0,
-  });
-
-  useEffect(() => {
+  const [cvCounts] = useState(() => {
     try {
       const raw = localStorage.getItem(CV_STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) return { experience: 0, certificates: 0, languages: 0 };
       const parsed = JSON.parse(raw) as StoredCvData;
-      setCvCounts({
+      return {
         experience: Array.isArray(parsed.experience) ? parsed.experience.length : 0,
         certificates: Array.isArray(parsed.certificates)
           ? parsed.certificates.length
           : 0,
         languages: Array.isArray(parsed.languages) ? parsed.languages.length : 0,
-      });
+      };
     } catch {
-      // تجاهل أي بيانات غير صالحة في التخزين المحلي
+      return { experience: 0, certificates: 0, languages: 0 };
     }
-  }, []);
+  });
 
   return (
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
