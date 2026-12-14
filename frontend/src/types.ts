@@ -8,6 +8,7 @@ export interface Company {
 }
 
 export interface JobDraft {
+  company?: string;
   specialty: string;
   title: string;
   contractType: string;
@@ -32,6 +33,9 @@ export interface StatusEvent {
 }
 
 export interface Applicant {
+  email?: string;
+  portfolio?: string;
+  message?: string;
   id: string;
   jobId: string;
   name: string;
@@ -40,7 +44,7 @@ export interface Applicant {
   university: string;
   experience: string;
   skills: string[];
-  match: number;
+  match: number | null;
   status: ApplicantStatus;
   interviewAt: string | null;
   appliedAt: string;
