@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Selection } from '../types';
+import type { Selection } from '../../types';
 
 interface DashboardStatsProps {
   activeJobs: number;

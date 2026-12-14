@@ -1,3 +1,5 @@
+import Button from '../Button';
+
 export default function QuickActions() {
   return (
     <div className="bg-slate-900 rounded-xl p-4 mb-6">
@@ -5,20 +7,10 @@ export default function QuickActions() {
         إجراءات سريعة
       </h2>
 
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          onClick={() => (window.location.href = "?page=editprofile")}
-          className="bg-cyan-600 p-2 rounded-lg"
-        >
-          تعديل الملف
-        </button>
-
-        <button
-          onClick={() => (window.location.href = "?page=cvbuilder")}
-          className="bg-cyan-600 p-2 rounded-lg"
-        >
-          إنشاء سيرة
-        </button>
+      <div className="grid gap-2 text-center sm:grid-cols-3">
+        <Button to="/account/edit" text="تعديل الملف" />
+        <Button to="/account/cv" text="إنشاء سيرة" />
+        <Button to="/account/portfolio" text="معرض الأعمال" />
       </div>
     </div>
   );

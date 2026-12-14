@@ -1,7 +1,7 @@
 
 import FormField from "./FormField";
-import { contractTypes } from "../utils/validation";
-import { JobSectionProps } from '../types';
+import { contractTypes } from "../../utils/validation";
+import type { JobSectionProps } from '../../types';
 
 const icons = ['💼', '⏰', '🎓', '📄'];
 const descriptions = ['عمل بدوام كامل', 'ساعات عمل محددة', 'فرصة للتعلم والتدريب', 'عمل حسب الاتفاق'];

@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { toUpper } from "../utils/format";
+import { toUpper } from "../../utils/format";
 
 interface PostJobSkillsProps {
   skills: string[];

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Company } from '../types';
+import type { Company } from '../../types';
 
 interface CompanyInfoProps {
   company: Company;

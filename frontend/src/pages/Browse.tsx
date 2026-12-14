@@ -28,12 +28,12 @@ function Browse() {
   const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
   const isJob = activeTab === 'jobs'
   const [listings, setListings] = useState<Record<ListingTab, Listing[]>>({ jobs: [], workers: [] })
-  const [formTab, setFormTab] = useState<ListingTab | null>(null)
+  const [showWorkerForm, setShowWorkerForm] = useState(false)
   const [loadError, setLoadError] = useState<ListingTab | null>(null)
 
-  function addListing(listing: Listing, tab: ListingTab) {
-    setListings(previous => ({ ...previous, [tab]: [listing, ...previous[tab].filter(item => item.id !== listing.id)] }))
-    setFormTab(current => current === tab ? null : current)
+  function addWorker(listing: Listing) {
+    setListings(previous => ({ ...previous, workers: [listing, ...previous.workers.filter(item => item.id !== listing.id)] }))
+    setShowWorkerForm(false)
   }
 
   useEffect(() => {
@@ -60,11 +60,11 @@ function Browse() {
 
   return (
     <PageLayout title="تصفح الوظائف">
-      <h1 className="text-xl font-bold md:hidden">تصفح الوظائف</h1>
+      <h1 className="text-xl font-bold">تصفح الوظائف</h1>
       <div className="flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
         {tabs.map(tab => (
           <Button key={tab.value} text={tab.label} icon={tab.icon} aria-pressed={activeTab === tab.value}
-            onClick={() => { setFormTab(null); setParams(tab.value === 'workers' ? { tab: 'workers' } : {}) }}
+            onClick={() => { setShowWorkerForm(false); setParams(tab.value === 'workers' ? { tab: 'workers' } : {}) }}
             className={`flex-1 px-2! ${activeTab === tab.value ? 'bg-[#bd93f9]!' : 'bg-transparent! text-[#ccc3d3]!'}`}
           />
         ))}
@@ -101,9 +101,11 @@ function Browse() {
             <p className="text-sm text-[#ccc3d3]">{isJob ? 'انشر إعلانك الوظيفي الآن مجاناً' : 'اعرض مهاراتك وتوفرك للعمل'}</p>
           </div>
         </div>
-        <Button text={isJob ? 'نشر وظيفة' : 'أضف إعلانك'} onClick={() => setFormTab(activeTab)} />
+        {isJob
+          ? <Button text="نشر وظيفة" to="/post-job" />
+          : <Button text="أضف إعلانك" onClick={() => setShowWorkerForm(true)} />}
       </div>
-      {formTab === activeTab && <PostListing activeTab={activeTab} onCreated={addListing} onClose={() => setFormTab(null)} />}
+      {!isJob && showWorkerForm && <PostListing onCreated={addWorker} onClose={() => setShowWorkerForm(false)} />}
     </PageLayout>
   )
 }
