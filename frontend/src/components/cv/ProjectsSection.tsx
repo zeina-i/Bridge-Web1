@@ -1,4 +1,21 @@
+import { useEffect, useState } from "react";
+
+const PROFILE_API_URL =
+  "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
+
 export default function ProjectsSection() {
+  const [project, setProject] = useState<any>(null);
+
+  useEffect(() => {
+    fetch(PROFILE_API_URL)
+      .then((res) => res.json())
+      .then((data) => {
+        setProject(data[0]?.projects?.[0]);
+      });
+  }, []);
+
+  if (!project) return null;
+
   return (
     <div className="bg-slate-900 rounded-xl p-4 mb-4">
       <h2 className="text-lg font-semibold mb-3">
@@ -7,26 +24,12 @@ export default function ProjectsSection() {
 
       <div className="bg-slate-800 rounded-lg p-4">
         <h3 className="font-bold">
-          منصة جسر للتوظيف
+          {project.title}
         </h3>
 
         <p className="text-slate-400 mt-2">
-          منصة تربط بين أصحاب المشاريع والباحثين عن العمل.
+          {project.category}
         </p>
-
-        <div className="flex gap-2 mt-3 flex-wrap">
-          <span className="bg-cyan-600 px-2 py-1 rounded">
-            React
-          </span>
-
-          <span className="bg-cyan-600 px-2 py-1 rounded">
-            TypeScript
-          </span>
-
-          <span className="bg-cyan-600 px-2 py-1 rounded">
-            Tailwind
-          </span>
-        </div>
       </div>
     </div>
   );
