@@ -5,15 +5,15 @@ import WorkerPortfolio, { type Worker } from '../../components/yazan/WorkerPortf
 import { WORKERS_API_URL } from '../../api/api'
 import { phoneLink } from '../../components/yazan/contactLinks'
 import { textList } from '../../components/shared/listings'
-import { useApiData } from '../../hooks/useApiData'
+import { useApiRequest } from '../../hooks/useApiData'
 
 function WorkerProfile({ workerId }: { workerId: string }) {
-  const worker = useApiData<Worker>(`${WORKERS_API_URL}/${encodeURIComponent(workerId)}`)
+  const { data: worker, loading, error } = useApiRequest<Worker>(`${WORKERS_API_URL}/${encodeURIComponent(workerId)}`)
   return (
     <PageLayout title="الملف المهني" backTo="/browse?tab=workers" backText="الرجوع للمهنيين">
-      {worker
-        ? <WorkerContent worker={worker} workerId={workerId} />
-        : <p role="status">{worker === undefined ? 'جاري تحميل بيانات العامل...' : 'لا يوجد ملف لعرضه.'}</p>}
+      {loading && <p role="status">جاري تحميل بيانات العامل...</p>}
+      {error && <p role="status" className="text-[#ffb4ab]">تعذّر تحميل الملف. تأكد من الرابط وحاول مرة أخرى.</p>}
+      {worker && <WorkerContent worker={worker} workerId={workerId} />}
     </PageLayout>
   )
 }
