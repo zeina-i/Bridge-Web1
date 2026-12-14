@@ -1,4 +1,3 @@
-import Navbar from "../../components/shared/Navbar"
 import Footer from "../../components/shared/Footer"
 import CurrentSkillsProgress, { type CurrentSkillsProgressInfo } from "../../components/moataz/SkillAnalysisComponents/CurrentSkillsProgress"
 import GapsSection from "../../components/moataz/SkillAnalysisComponents/GapsSection"
@@ -62,9 +61,15 @@ const SkillAnalysis = () => {
 
     return (
         <>
-            <Navbar pageName="تحليل المهارات" />
             <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8 text-white">
                 <div className="max-w-6xl mx-auto flex flex-col gap-6 sm:gap-8">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+                         تحليل فجوة المهارات
+                    </h1>
+                    <p className="text-gray-500 text-sm sm:text-base">
+                         اكتشف مدى توافق مهاراتك الحالية مع متطلبات وظيفتك المستهدفة،
+                         وتابع خطة تطوير مهاراتك خطوة بخطوة للوصول إلى هدفك المهني.
+                    </p>
                     <h2 className="text-lg sm:text-xl font-bold">{plan.job} ({plan.match}%)</h2>
                     <CurrentSkillsProgress list={plan.skills} />
                     {saveError && <p role="alert" className="text-sm text-red-300">{saveError}</p>}

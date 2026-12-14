@@ -1,7 +1,6 @@
 import { useState, type ComponentProps } from "react"
 import { useNavigate } from "react-router"
 import useFetch from "../../hooks/useFetch"
-import Navbar from "../../components/shared/Navbar"
 import Footer from "../../components/shared/Footer"
 import AvailableJobs from "../../components/moataz/TargetCareerComponents/AvailableJobs"
 import type { JobCardInfo } from "../../components/moataz/TargetCareerComponents/JobCard"
@@ -70,10 +69,15 @@ const TargetCareer = () => {
 
     return (
         <>
-            <Navbar pageName="الوظيفة المستهدفة" />
             <main dir="rtl" className="min-h-screen bg-[#080718] p-4 sm:p-8">
                 <form onSubmit={handleSubmit} className="max-w-5xl mx-auto flex flex-col gap-10">
-
+                    <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+                         حدد هدفك المهني
+                    </h1>
+                    <p className="text-gray-500 text-sm sm:text-base">
+                         اختر الوظيفة التي تطمح للعمل بها وحدد تفضيلاتك المهنية
+                         لنتمكن من إعداد خطة تطوير تناسب أهدافك واحتياجاتك.
+                    </p>
                     <AvailableJobs list={jobs ?? []} selectedJob={SelectedJob} onSelectJob={SetSelectedJob} />
                     {jobsError && <p role="alert" className="text-sm text-red-300">{jobsError}</p>}
 
