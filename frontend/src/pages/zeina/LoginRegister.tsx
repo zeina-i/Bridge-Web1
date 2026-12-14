@@ -4,17 +4,18 @@ import { accountPath, type UserRole } from '../../utils/session'
 
 interface StoredUser {
   identifier: string
-  password?: string
+  password: string
   role: UserRole
-  ownerId?: string
-  fullName?: string
-  provider?: 'local' | 'google'
+  ownerId: string
+  fullName: string
+  provider: 'local'
 }
 
 const USERS_STORAGE_KEY = 'bridgeUsers'
 
 const INITIAL_DEMO_USERS: StoredUser[] = [
   {
+    ownerId: 'demo-student-1',
     identifier: 'student@bridge.com',
     password: '123',
     role: 'student',
@@ -22,6 +23,7 @@ const INITIAL_DEMO_USERS: StoredUser[] = [
     provider: 'local',
   },
   {
+    ownerId: 'demo-employer-1',
     identifier: 'employer@bridge.com',
     password: '123',
     role: 'employer',
@@ -33,12 +35,15 @@ const INITIAL_DEMO_USERS: StoredUser[] = [
 function loadSavedUsers(): StoredUser[] {
   try {
     const raw = localStorage.getItem(USERS_STORAGE_KEY)
-    if (!raw) {
+    if (raw === null) {
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(INITIAL_DEMO_USERS))
       return [...INITIAL_DEMO_USERS]
     }
     const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return [...INITIAL_DEMO_USERS]
+    if (!Array.isArray(parsed)) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(INITIAL_DEMO_USERS))
+      return [...INITIAL_DEMO_USERS]
+    }
     return parsed
   } catch {
     return [...INITIAL_DEMO_USERS]
@@ -46,7 +51,11 @@ function loadSavedUsers(): StoredUser[] {
 }
 
 function saveUsersList(users: StoredUser[]): void {
-  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users))
+  try {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users))
+  } catch {
+    // تجاهل أخطاء التخزين في البيئات المقيّدة
+  }
 }
 
 export default function LoginRegister() {
@@ -61,20 +70,28 @@ export default function LoginRegister() {
   const [rememberMe, setRememberMe] = useState<boolean>(true)
   const [errorMsg, setErrorMsg] = useState<string>('')
   const [successMsg, setSuccessMsg] = useState<string>('')
-  const [users, setUsers] = useState<StoredUser[]>(() => loadSavedUsers())
 
   function finishLogin(user: StoredUser, remember: boolean) {
     localStorage.removeItem('bridgeUser')
     localStorage.removeItem('bridgeRole')
+    localStorage.removeItem('bridgeOwnerId')
+    localStorage.removeItem('bridgeFullName')
     sessionStorage.removeItem('bridgeUser')
     sessionStorage.removeItem('bridgeRole')
     sessionStorage.removeItem('bridgeOwnerId')
-    localStorage.removeItem('bridgeOwnerId')
+    sessionStorage.removeItem('bridgeFullName')
 
     const storage = remember ? localStorage : sessionStorage
     storage.setItem('bridgeUser', user.identifier)
     storage.setItem('bridgeRole', user.role)
-    if (user.ownerId) storage.setItem('bridgeOwnerId', user.ownerId)
+    storage.setItem('bridgeOwnerId', user.ownerId)
+    storage.setItem('bridgeFullName', user.fullName)
+
+    // إبقاء نسخة في localStorage لضمان استمرار التعرف على الحساب بعد التحديث
+    localStorage.setItem('bridgeUser', user.identifier)
+    localStorage.setItem('bridgeRole', user.role)
+    localStorage.setItem('bridgeOwnerId', user.ownerId)
+    localStorage.setItem('bridgeFullName', user.fullName)
 
     const next = params.get('next') || ''
     const allowed =
@@ -120,7 +137,7 @@ export default function LoginRegister() {
 
     if (mode === 'login') {
       const matchedUser = latestUsers.find(
-        (u) => u.identifier.toLowerCase() === cleanId && u.password === cleanPass
+        (u) => u.identifier.trim().toLowerCase() === cleanId && u.password === cleanPass
       )
 
       if (!matchedUser) {
@@ -132,7 +149,7 @@ export default function LoginRegister() {
       return
     }
 
-    const exists = latestUsers.some((u) => u.identifier.toLowerCase() === cleanId)
+    const exists = latestUsers.some((u) => u.identifier.trim().toLowerCase() === cleanId)
     if (exists) {
       setErrorMsg('هذا البريد الإلكتروني أو اسم المستخدم مسجّل مسبقاً')
       return
@@ -149,13 +166,8 @@ export default function LoginRegister() {
 
     const updatedUsers = [...latestUsers, newUser]
     saveUsersList(updatedUsers)
-    setUsers(updatedUsers)
     finishLogin(newUser, true)
   }
-
- 
-
-  void users
 
   return (
     <div dir="rtl" className="flex flex-1 flex-col bg-[#12101c] text-white">
@@ -323,7 +335,6 @@ export default function LoginRegister() {
             {mode === 'login' ? 'تسجيل الدخول ←' : 'إنشاء الحساب ←'}
           </button>
         </form>
-
 
         <p className="text-center text-xs text-zinc-400">
           {mode === 'login' ? 'ليس لديك حساب؟ ' : 'لديك حساب بالفعل؟ '}
