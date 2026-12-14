@@ -1,45 +1,32 @@
 import Icon from '../components/Icon'
+import JobApplicationForm from '../components/JobApplicationForm'
 import PageLayout from '../components/PageLayout'
 import { JOBS_API_URL } from '../components/api'
-import { textList } from '../components/listings'
+import { normalizeJob, textList, type JobListing } from '../components/listings'
 import { useApiData } from '../components/useApiData'
 
-type JobDetailsProps = {
-  job: {
-    title: string
-    company: string
-    location: string
-    arrangement: string
-    pay: string
-    createdAt?: string
-    status?: string
-    note?: string
-    experience?: string
-    responsibilities?: string | string[]
-    skills?: string | string[]
-    benefits?: string | string[]
-  }
-}
-
 function JobDetails({ jobId }: { jobId: string }) {
-  const job = useApiData<JobDetailsProps['job']>(`${JOBS_API_URL}/${encodeURIComponent(jobId)}`)
+  const job = useApiData<JobListing>(`${JOBS_API_URL}/${encodeURIComponent(jobId)}`)
   return (
     <PageLayout title="تفاصيل الوظيفة" backTo="/browse" backText="الرجوع للوظائف">
       {job
-        ? <JobContent job={job} />
+        ? <>
+          <JobContent job={normalizeJob(job)} />
+          {job.status === 'closed' ? <p className="rounded-lg bg-[#1e1e2e] p-4 text-sm">التقديم مغلق لهذه الوظيفة.</p> : <JobApplicationForm jobId={jobId} />}
+        </>
         : <p role="status">{job === undefined ? 'جاري تحميل الوظيفة...' : 'لا توجد وظيفة لعرضها.'}</p>}
     </PageLayout>
   )
 }
 
-function JobContent({ job }: JobDetailsProps) {
+function JobContent({ job }: { job: JobListing }) {
   const panel = 'rounded-lg bg-[#1e1e2e] p-4'
   const details = [
     ['الموقع', job.location, 'location'],
     ['الراتب', job.pay, 'payment'],
     ['نوع العقد', job.arrangement, 'clock'],
     ['تاريخ النشر', job.createdAt ? new Date(job.createdAt).toLocaleDateString('ar') : '', 'history'],
-  ]
+  ] as const
   const sections = [
     { title: 'المهام والمسؤوليات', items: textList(job.responsibilities), icon: 'checklist' },
     { title: 'المتطلبات والمهارات', items: textList(job.skills), icon: 'code' },
@@ -50,10 +37,10 @@ function JobContent({ job }: JobDetailsProps) {
     <>
       <section className={panel}>
         <div className="flex items-start justify-between gap-3">
-          <p className="flex items-center gap-2 font-semibold"><Icon name="terminal" size={24} />{job.company}</p>
-          {job.status && <span className="rounded bg-[#333344] px-2 py-1 text-xs text-[#75d4e8]">{job.status}</span>}
+          <p className="flex items-center gap-2 font-semibold"><Icon name="terminal" size={24} />{job.company || 'جهة العمل غير محددة'}</p>
+          {job.status && <span className="rounded bg-[#333344] px-2 py-1 text-xs text-[#75d4e8]">{job.status === 'active' ? 'متاحة' : job.status === 'closed' ? 'مغلقة' : job.status}</span>}
         </div>
-        <h1 className="mt-4 text-xl font-bold">{job.title}</h1>
+        <h1 className="mt-4 text-xl font-bold">{job.title || 'تفاصيل الوظيفة'}</h1>
         <dl className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {details.map(([label, value, icon]) => (
             <div key={label} className="flex items-center gap-3 rounded bg-[#1a1a2a] p-3">

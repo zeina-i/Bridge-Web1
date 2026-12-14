@@ -17,6 +17,26 @@ export type Listing = {
   rating?: number | string
 }
 
+export type JobListing = Listing & {
+  contractType?: string
+  salary?: string
+  description?: string
+  experience?: string
+  responsibilities?: string | string[]
+  skills?: string | string[]
+  benefits?: string | string[]
+}
+
+export function normalizeJob(job: JobListing): JobListing {
+  return {
+    ...job,
+    location: job.location || job.city,
+    arrangement: job.arrangement || job.contractType,
+    pay: job.pay || job.salary,
+    note: job.note || job.description,
+  }
+}
+
 export function textList(value?: string | string[]) {
   if (Array.isArray(value)) return value
   return typeof value === 'string' ? value.split(/[,،\n]/).map(item => item.trim()).filter(Boolean) : []

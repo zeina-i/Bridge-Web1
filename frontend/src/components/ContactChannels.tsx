@@ -1,5 +1,6 @@
 import Button from './Button'
 import Icon from './Icon'
+import { phoneLink } from './contactLinks'
 
 export type ContactInfo = {
   email: string
@@ -12,8 +13,8 @@ export type ContactInfo = {
 const panel = 'rounded-xl bg-[#1e1e2e] p-4'
 
 function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
-  const phone = typeof info?.phone === 'string' ? info.phone.replace(/[^\d+]/g, '') : ''
-  const whatsapp = phone.startsWith('+') ? phone.slice(1) : phone.startsWith('00') ? phone.slice(2) : ''
+  const phone = phoneLink(info?.phone)
+  const whatsapp = phone.startsWith('+') ? phone.slice(1) : ''
   return (
     <section aria-labelledby="contact-channels" className="flex flex-col gap-3">
       <h2 id="contact-channels" className="text-sm font-semibold">قنوات التواصل</h2>
@@ -30,7 +31,7 @@ function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
         </div>
       )}
 
-      {info?.phone && (
+      {info && phone && (
         <div className={panel}>
           <h3 className="flex items-center gap-2 font-semibold"><Icon name="message" />الدعم الهاتفي والواتساب</h3>
           <p dir="ltr" className="mt-1 text-right font-mono text-sm text-[#ccc3d3]">{info.phone}</p>
