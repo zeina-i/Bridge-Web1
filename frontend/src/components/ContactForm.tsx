@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import Button from './Button'
+import Icon from './Icon'
 
 const WEB3FORMS_ACCESS_KEY = 'fb146460-086b-4004-9c87-68a1c53897c9'
 const inquiryTypes = ['استفسار عام', 'دعم فني وتطوير', 'مشكلة تقديم', 'شراكة منشآت']
@@ -47,7 +48,7 @@ function ContactForm() {
 
   return (
     <section className="rounded-xl bg-[#1e1e2e] p-4">
-      <h2 className="font-semibold">نموذج إرسال استفسار مباشر</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Icon name="mail" />نموذج إرسال استفسار مباشر</h2>
       <p className="mt-2 text-xs leading-6 text-[#ccc3d3]">
         أدخل بياناتك وتفاصيل استفسارك أو اقتراحك.
       </p>
@@ -84,7 +85,7 @@ function ContactForm() {
               className={inputClass}
             />
           </label>
-          <Button type="submit" text={sending ? 'جاري الإرسال...' : 'إرسال الاستفسار الآن'} className="w-full" />
+          <Button type="submit" icon="send" text={sending ? 'جاري الإرسال...' : 'إرسال الاستفسار الآن'} className="w-full" />
         </fieldset>
         {feedback && <p role="status" className="mt-3 text-sm text-[#ccc3d3]">{feedback}</p>}
       </form>

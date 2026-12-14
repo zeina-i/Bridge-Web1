@@ -1,17 +1,23 @@
 
-import { useState } from "react";
+import FormField from "./FormField";
+import { contractTypes } from "../utils/validation";
+import { JobSectionProps } from '../types';
 
-function PostJobContract() {
+const icons = ['💼', '⏰', '🎓', '📄'];
+const descriptions = ['عمل بدوام كامل', 'ساعات عمل محددة', 'فرصة للتعلم والتدريب', 'عمل حسب الاتفاق'];
 
-  const [contract, setContract] = useState("لم يتم الاختيار");
-
-  function handleClick(type: string) {
-    console.log(type);
-    setContract(type);
-  }
-
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    console.log(event.target.value);
+function PostJobContract({ job, errors, onChange }: JobSectionProps) {
+  const options = [];
+  for (let index = 0; index < contractTypes.length; index++) {
+    const type = contractTypes[index];
+    options[options.length] = <label key={type}
+      className={`bg-[#29283A] border rounded-xl p-4 transition cursor-pointer ${job.contractType === type ? 'border-cyan-300 ring-1 ring-cyan-300' : 'border-purple-400/40 hover:border-purple-400'}`}>
+      <input type="radio" name="contractType" value={type} checked={job.contractType === type}
+        onChange={() => onChange('contractType', type)} required className="accent-purple-500"/>
+      <span className="block text-2xl mb-2" aria-hidden="true">{icons[index]}</span>
+      <span className="block text-white font-bold">{type}</span>
+      <span className="block text-gray-400 text-xs mt-1">{descriptions[index]}</span>
+    </label>;
   }
 
   return (
@@ -37,71 +43,20 @@ function PostJobContract() {
 
         </div>
 
-        <h4 className="text-cyan-300 font-semibold mb-3">
-          نوع التعاقد
-        </h4>
-
-        <div className="grid grid-cols-2 gap-4">
-
-          <div onClick={() => handleClick("دوام كامل")} className="bg-[#29283A] border border-purple-400/40 rounded-xl p-4 hover:border-purple-400 transition cursor-pointer">
-            <div className="text-2xl mb-2">💼</div>
-            <p className="text-white font-bold">دوام كامل</p>
-            <p className="text-gray-400 text-xs mt-1">عمل بدوام كامل</p>
+        <fieldset id="contractType" tabIndex={-1} aria-describedby={errors.contractType ? 'contract-error' : undefined}>
+          <legend className="text-cyan-300 font-semibold mb-3">نوع التعاقد</legend>
+          <div className="grid grid-cols-2 gap-4">
+            {options}
           </div>
-
-          <div onClick={() => handleClick("دوام جزئي")} className="bg-[#29283A] border border-cyan-400/40 rounded-xl p-4 hover:border-cyan-400 transition cursor-pointer">
-            <div className="text-2xl mb-2">⏰</div>
-            <p className="text-white font-bold">دوام جزئي</p>
-            <p className="text-gray-400 text-xs mt-1">ساعات عمل محددة</p>
-          </div>
-
-          <div onClick={() => handleClick("تدريب تعاوني")} className="bg-[#29283A] border border-purple-400/40 rounded-xl p-4 hover:border-purple-400 transition cursor-pointer">
-            <div className="text-2xl mb-2">🎓</div>
-            <p className="text-white font-bold">تدريب تعاوني</p>
-            <p className="text-gray-400 text-xs mt-1">فرصة للتعلم والتدريب</p>
-          </div>
-
-          <div onClick={() => handleClick("عمل حر / عقود")} className="bg-[#29283A] border border-cyan-400/40 rounded-xl p-4 hover:border-cyan-400 transition cursor-pointer">
-            <div className="text-2xl mb-2">📄</div>
-            <p className="text-white font-bold">عمل حر / عقود</p>
-            <p className="text-gray-400 text-xs mt-1">عمل حسب الاتفاق</p>
-          </div>
-
-        </div>
-
-        <p className="text-cyan-300 mt-4">
-          نوع التعاقد: {contract}
-        </p>
-
-        <div className="mt-5">
-
-          <label className="block text-cyan-300 text-sm font-semibold mb-2">
-            مكان العمل والمدينة
-          </label>
-
-          <input
-            type="text"
-            placeholder="مثال: نابلس - رفيديا"
-            onChange={handleChange}
-            className="w-full bg-[#1E1E2E] border border-gray-600 rounded-xl px-4 py-3 text-white outline-none focus:border-cyan-400"
-          />
-
-        </div>
-
-        <div className="mt-5">
-
-          <label className="block text-cyan-300 text-sm font-semibold mb-2">
-            الراتب أو المكافأة الشهرية
-          </label>
-
-          <input
-            type="text"
-            placeholder="مثال: 4000 - 7000"
-            onChange={handleChange}
-            className="w-full bg-[#1E1E2E] border border-gray-600 rounded-xl px-4 py-3 text-white outline-none focus:border-cyan-400"
-          />
-
-        </div>
+          {errors.contractType && <p id="contract-error" className="text-red-300 text-sm mt-2">{errors.contractType}</p>}
+        </fieldset>
+        <p className="text-cyan-300 mt-4">نوع التعاقد: {job.contractType || 'لم يتم الاختيار'}</p>
+        <FormField id="location" label="مكان العمل والمدينة" type="text" required maxLength={150}
+          placeholder="مثال: نابلس - رفيديا" value={job.location} error={errors.location}
+          onChange={value => onChange('location', value)}/>
+        <FormField id="salary" label="الراتب أو المكافأة الشهرية" type="text" required maxLength={40}
+          placeholder="مثال: 4000 - 7000" value={job.salary} error={errors.salary}
+          onChange={value => onChange('salary', value)}/>
 
       </div>
 
