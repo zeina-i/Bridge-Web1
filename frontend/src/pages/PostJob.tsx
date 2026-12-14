@@ -21,7 +21,7 @@ const emptyJob: JobDraft = {
 
 interface PostJobProps {
   fromBrowse?: boolean;
-  onPublish: (job: JobDraft, onSuccess: (savedJob: Job) => void) => void | Promise<void>;
+  onPublish: (job: JobDraft, onSuccess: (savedJob: Job, browseJobId?: string) => void) => void | Promise<void>;
   onSelect?: (selection: Selection) => void;
 }
 
@@ -29,6 +29,7 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
   const [job, setJob] = useState(emptyJob);
   const [errors, setErrors] = useState<JobErrors>({});
   const [published, setPublished] = useState<Job | null>(null);
+  const [browseJobId, setBrowseJobId] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -40,6 +41,7 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
     nextErrors[name] = '';
     setErrors(nextErrors);
     setPublished(null);
+    setBrowseJobId('');
     setSaveError('');
   }
 
@@ -47,6 +49,7 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
     setJob({ ...job, skills });
     setErrors({ ...errors, skills: '' });
     setPublished(null);
+    setBrowseJobId('');
     setSaveError('');
   }
 
@@ -56,6 +59,7 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
     const nextErrors = validateJob(job);
     setErrors(nextErrors);
     setPublished(null);
+    setBrowseJobId('');
     setSaveError('');
 
     if (hasJobErrors(nextErrors)) {
@@ -64,8 +68,9 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
 
     try {
       setSaving(true);
-      await onPublish(job, savedJob => {
+      await onPublish(job, (savedJob, syncedBrowseId = '') => {
         setPublished(savedJob);
+        setBrowseJobId(syncedBrowseId);
       });
       setJob(emptyJob);
       setErrors({});
@@ -91,7 +96,9 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
           {published && <>
             <Message>{`تم نشر وظيفة "${published.title}" بنجاح.`}</Message>
             <div className="flex flex-wrap gap-2">
-              {fromBrowse && <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />}
+              {fromBrowse && browseJobId && (
+                <Button to={`/jobs/${encodeURIComponent(browseJobId)}`} text="عرض تفاصيل الوظيفة" />
+              )}
               <Link to={`/applicants?jobId=${encodeURIComponent(published.id)}`} onClick={() => onSelect?.({ jobId: published.id })} className="inline-flex min-h-10 items-center rounded-lg bg-slate-700 px-4 text-sm font-semibold text-white hover:bg-slate-600">
                 عرض المتقدمين على هذه الوظيفة
               </Link>
@@ -108,7 +115,10 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
 
   if (fromBrowse) {
     return <PageLayout title="نشر وظيفة" backTo="/browse" backText="العودة لتصفح الوظائف">
-      <Button to="/applicants" text="إدارة المتقدمين" className="self-start bg-[#292839]! text-[#e3e0f7]!" />
+      <div className="flex flex-wrap gap-2">
+        <Button to="/dashboard" text="لوحة تحكم الشركة" className="bg-[#292839]! text-[#e3e0f7]!" />
+        <Button to="/applicants" text="إدارة المتقدمين" className="bg-[#292839]! text-[#e3e0f7]!" />
+      </div>
       {content}
     </PageLayout>;
   }
