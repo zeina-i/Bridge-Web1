@@ -1,7 +1,7 @@
 import LandingPage from './pages/LandingPage'
 import CategorySelection from './pages/CategorySelection'
 import AdvancedSearch from './pages/AdvancedSearch'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
   HashRouter,
   Navigate,
@@ -21,11 +21,23 @@ import EditProfile from './pages/EditProfile'
 import Portfolio from './pages/Portfolio'
 import PostJob from './pages/PostJob'
 import ApplicantsPage from './pages/ApplicantManagement'
+import CompanyDashboard from './components/yara/CompanyDashboard'
 import BottomNav from './components/BottomNav'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import { JOBS_API_URL, postListing } from './components/api'
-import type { Job, JobDraft } from './types'
+import { useJobs, useApplicants } from './hooks/useJisrData'
+import { getStats } from './utils/format'
+import { makeActivities } from './utils/activities'
+import type {
+  ApplicantChange,
+  ApplicantFilters,
+  Job,
+  JobDraft,
+  Selection,
+} from './types'
+
+const emptyFilters: ApplicantFilters = { jobId: '', status: '', applicantId: '', search: '' }
 
 const legacyPages: Record<string, string> = {
   landing: '/',
@@ -87,25 +99,60 @@ function WorkerRoute() {
   return <WorkerProfile key={workerId} workerId={workerId} />
 }
 
-async function publishJob(job: JobDraft, onSuccess: (savedJob: Job) => void) {
-  const saved: Job | null = await postListing(JOBS_API_URL, {
-    ...job,
-    arrangement: job.contractType,
-    pay: job.salary,
-    note: job.description,
-    status: 'active',
-    createdAt: new Date().toISOString(),
-  })
-  if (!saved?.id) throw new Error('Publish failed')
-  onSuccess(saved)
-}
-
 function AppRoutes() {
   const { pathname, search } = useLocation()
+  const [filters, setFilters] = useState(emptyFilters)
+
+  const jobsData = useJobs()
+  const applicantsData = useApplicants()
+  const jobs = jobsData.jobs
+  const applicants = applicantsData.applicants
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  const activities = makeActivities(jobs, applicants)
+  const stats = getStats(jobs, applicants)
+
+  function handleSelect(selection: Selection) {
+    setFilters({
+      jobId: selection.jobId || '',
+      status: selection.status || '',
+      applicantId: selection.applicantId || '',
+      search: '',
+    })
+  }
+
+  async function handlePublish(
+    job: JobDraft,
+    onSuccess: (savedJob: Job, browseJobId?: string) => void
+  ) {
+    const newJob = await jobsData.publishJob(job)
+    const browseSaved: { id?: string } | null = await postListing(JOBS_API_URL, {
+      ...job,
+      salary: newJob.salary,
+      arrangement: newJob.contractType,
+      pay: newJob.salary,
+      note: newJob.description,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+    }).catch(() => null)
+    onSuccess(newJob, browseSaved?.id)
+  }
+
+  async function handleUpdate(applicantId: string, changes: ApplicantChange) {
+    await applicantsData.changeStatus(applicantId, changes)
+  }
+
+  const loading = jobsData.loading || applicantsData.loading
+  let error = ''
+  if (jobsData.error) {
+    error = jobsData.error
+  }
+  if (applicantsData.error) {
+    error = applicantsData.error
+  }
 
   return (
     <div dir="rtl" lang="ar" className="flex min-h-dvh flex-col bg-[#121221] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-[#e3e0f7]">
@@ -116,8 +163,50 @@ function AppRoutes() {
           <Route path="/categories" element={<CategorySelection />} />
           <Route path="/search" element={<AdvancedSearch key={search} />} />
           <Route path="/browse" element={<Browse />} />
-          <Route path="/post-job" element={<PostJob fromBrowse onPublish={publishJob} />} />
-          <Route path="/applicants" element={<ApplicantsPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <div className="yara-portal flex flex-1 flex-col">
+                <CompanyDashboard
+                  jobs={jobs}
+                  applicants={applicants}
+                  activities={activities}
+                  activeJobs={stats.activeJobs}
+                  totalApplicants={stats.totalApplicants}
+                  underReview={stats.underReview}
+                  interviews={stats.interviews}
+                  loading={loading}
+                  error={error}
+                  onSelect={handleSelect}
+                  onUpdate={handleUpdate}
+                />
+              </div>
+            }
+          />
+          <Route
+            path="/post-job"
+            element={
+              <div className="yara-portal flex flex-1 flex-col">
+                <PostJob fromBrowse onPublish={handlePublish} onSelect={handleSelect} />
+              </div>
+            }
+          />
+          <Route
+            path="/applicants"
+            element={
+              <div className="yara-portal flex flex-1 flex-col">
+                <ApplicantsPage
+                  jobs={jobs}
+                  applicants={applicants}
+                  onUpdate={handleUpdate}
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  loading={loading}
+                  error={error}
+                />
+              </div>
+            }
+          />
           <Route path="/jobs/:jobId" element={<JobRoute />} />
           <Route path="/workers/:workerId" element={<WorkerRoute />} />
           <Route path="/contact" element={<Contact />} />

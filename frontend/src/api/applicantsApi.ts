@@ -1,0 +1,78 @@
+import type { Applicant, ApplicantStatus, StatusEvent } from '../types';
+import { API_URL, normalizeSkills } from './jobsApi';
+
+interface RawApplicant {
+  id: string;
+  jobId?: string;
+  name?: string;
+  specialty?: string;
+  qualification?: string;
+  university?: string;
+  experience?: string;
+  skills?: string | string[];
+  match?: number | string;
+  status?: string;
+  interviewAt?: string | null;
+  appliedAt?: string;
+  statusEvents?: StatusEvent[];
+}
+
+const validStatuses: ApplicantStatus[] = ['pending', 'accepted', 'rejected', 'interview'];
+
+function normalizeApplicant(item: RawApplicant): Applicant {
+  let status: ApplicantStatus = 'pending';
+  if (item.status && validStatuses.includes(item.status as ApplicantStatus)) {
+    status = item.status as ApplicantStatus;
+  }
+
+  let statusEvents: StatusEvent[] | undefined = undefined;
+  if (typeof item.statusEvents === 'object' && item.statusEvents !== null && typeof item.statusEvents.length === 'number') {
+    statusEvents = item.statusEvents;
+  }
+
+  return {
+    id: item.id,
+    jobId: item.jobId ?? '',
+    name: item.name ?? '',
+    specialty: item.specialty ?? '',
+    qualification: item.qualification ?? '',
+    university: item.university ?? '',
+    experience: item.experience ?? '',
+    skills: normalizeSkills(item.skills),
+    match: Number(item.match) || 0,
+    status: status,
+    interviewAt: item.interviewAt ?? null,
+    appliedAt: item.appliedAt ?? '',
+    statusEvents: statusEvents,
+  };
+}
+
+export async function getApplicants() {
+  const response = await fetch(API_URL + '/applicants');
+  if (!response.ok) {
+    throw new Error('حدث خطأ أثناء جلب المتقدمين');
+  }
+  const data = await response.json();
+  const applicants: Applicant[] = [];
+  if (typeof data === 'object' && data !== null && typeof data.length === 'number') {
+    for (let i = 0; i < data.length; i++) {
+      applicants[applicants.length] = normalizeApplicant(data[i] as RawApplicant);
+    }
+  }
+  return applicants;
+}
+
+export async function saveApplicant(applicant: Applicant) {
+  const response = await fetch(API_URL + '/applicants/' + applicant.id, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(applicant)
+  });
+  if (!response.ok) {
+    throw new Error('حدث خطأ أثناء تحديث المتقدم');
+  }
+  const data = await response.json();
+  return normalizeApplicant(data as RawApplicant);
+}
