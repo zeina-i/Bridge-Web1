@@ -1,12 +1,10 @@
 import { useSearchParams } from 'react-router';
+import Button from '../components/Button';
 import PageLayout from '../components/PageLayout';
-import { JOBS_API_URL, getRecords, type ApiList } from '../components/api';
-import { textList, type Listing } from '../components/listings';
-import { useApiData } from '../components/useApiData';
 import StatCards from "../components/yara/StatCards";
 import ApplicantCard from "../components/yara/ApplicantCard";
 import { formatDate, getStats, matchesSearch } from "../utils/format";
-import type { Applicant, ApplicantFilters, Job, JobDraft, UpdateProps } from '../types';
+import type { Applicant, ApplicantFilters, Job, UpdateProps } from '../types';
 
 interface ApplicantManagementProps extends Partial<UpdateProps> {
   jobs: Job[];
@@ -53,7 +51,10 @@ function ApplicantManagement({ jobs, applicants, onUpdate, filters, onFiltersCha
 
   return (
     <PageLayout title="إدارة المتقدمين" backTo="/post-job" backText="العودة لنشر وظيفة">
-      <h1 className="text-xl font-bold">إدارة المتقدمين</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">إدارة المتقدمين</h1>
+        <Button to="/dashboard" text="لوحة تحكم الشركة" className="bg-[#292839]! text-[#e3e0f7]!" />
+      </div>
       {loading && <p className="text-gray-300 mb-3">جاري تحميل البيانات...</p>}
       {error && <p className="text-red-300 mb-3">{error}</p>}
       <section className="bg-slate-800 rounded-xl p-5">
@@ -116,41 +117,38 @@ function ApplicantManagement({ jobs, applicants, onUpdate, filters, onFiltersCha
   );
 }
 
-type JobRecord = Listing & Omit<Partial<JobDraft>, 'skills'> & { skills?: string | string[]; experience?: string };
+interface ApplicantsPageProps extends UpdateProps {
+  jobs: Job[];
+  applicants: Applicant[];
+  filters: ApplicantFilters;
+  onFiltersChange: (filters: ApplicantFilters) => void;
+  loading: boolean;
+  error: string;
+}
 
-function ApplicantsPage() {
+function ApplicantsPage({ jobs, applicants, onUpdate, filters, onFiltersChange, loading, error }: ApplicantsPageProps) {
   const [params, setParams] = useSearchParams();
-  const data = useApiData<ApiList<JobRecord>>(JOBS_API_URL);
-  const jobs: Job[] = getRecords(data).map(job => ({
-    id: job.id,
-    title: job.title ?? '',
-    specialty: job.specialty ?? '',
-    contractType: job.contractType || job.arrangement || '',
-    location: job.location || job.city || '',
-    salary: job.salary || job.pay || '',
-    skills: textList(job.skills),
-    description: job.description || job.note || '',
-    experience: job.experience ?? '',
-    status: job.status === 'closed' ? 'closed' : 'active',
-    createdAt: job.createdAt ?? null,
-  }));
-  const filters = {
-    jobId: params.get('jobId') ?? '',
-    status: params.get('status') ?? '',
-    applicantId: params.get('applicantId') ?? '',
-    search: params.get('search') ?? '',
-  };
+  const urlJobId = params.get('jobId') || '';
+  const activeFilters: ApplicantFilters = urlJobId ? { ...filters, jobId: urlJobId } : filters;
 
   function updateFilters(nextFilters: ApplicantFilters) {
-    const nextParams = new URLSearchParams();
-    for (const [key, value] of Object.entries(nextFilters)) {
-      if (value) nextParams.set(key, value);
+    onFiltersChange(nextFilters);
+    if (urlJobId) {
+      setParams({}, { replace: true });
     }
-    setParams(nextParams, { replace: true });
   }
 
-  return <ApplicantManagement jobs={jobs} filters={filters} onFiltersChange={updateFilters}
-    loading={data === undefined} error={data === null ? 'تعذّر تحميل الوظائف.' : ''} />;
+  return (
+    <ApplicantManagement
+      jobs={jobs}
+      applicants={applicants}
+      onUpdate={onUpdate}
+      filters={activeFilters}
+      onFiltersChange={updateFilters}
+      loading={loading}
+      error={error}
+    />
+  );
 }
 
 export default ApplicantsPage;

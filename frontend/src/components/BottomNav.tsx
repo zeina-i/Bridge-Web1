@@ -10,7 +10,8 @@ const links = [
 
 function BottomNav() {
   const { pathname } = useLocation()
-  const section = /^\/(jobs|workers|post-job|applicants)(\/|$)/.test(pathname) ? '/browse' : pathname
+  let section = /^\/(jobs|workers|post-job|applicants)(\/|$)/.test(pathname) ? '/browse' : pathname
+  if (pathname === '/dashboard') section = '/browse'
 
   return (
     <nav dir="rtl" aria-label="التنقّل الرئيسي" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#353145] bg-[#171625]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_#0d0c1899] backdrop-blur">
