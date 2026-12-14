@@ -9,7 +9,7 @@ export async function getCurrentProfile<T>(): Promise<T> {
   return response.json()
 }
 
-type CvProfile = {
+export type CvProfile = {
   name?: string
   role?: string
   city?: string
@@ -20,18 +20,25 @@ type CvProfile = {
   education?: { degree: string }[]
   certificates?: { name: string }[]
   projects?: { title: string; category?: string }[]
+  github?: string
+  linkedin?: string
 }
 
-export async function getCvText() {
-  const profile = await getCurrentProfile<CvProfile>()
-  const text = [
+export function profileCvText(profile: CvProfile) {
+  return [
     profile.name, profile.role, profile.city, profile.bio, profile.experience,
     Array.isArray(profile.skills) ? profile.skills.join(', ') : profile.skills,
     profile.languages?.join(', '),
     profile.education?.map(item => item.degree).join('\n'),
     profile.certificates?.map(item => item.name).join('\n'),
     profile.projects?.map(item => `${item.title} ${item.category ?? ''}`).join('\n'),
+    profile.github, profile.linkedin,
   ].filter(Boolean).join('\n')
+}
+
+export async function getCvText() {
+  const profile = await getCurrentProfile<CvProfile>()
+  const text = profileCvText(profile)
   if (!text.trim()) throw new Error('بيانات السيرة الذاتية فارغة')
   localStorage.setItem('cvText', text)
   return text

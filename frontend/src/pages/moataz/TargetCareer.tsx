@@ -10,11 +10,13 @@ import TypePref from "../../components/moataz/TargetCareerComponents/AllPrefrenc
 import CityPref from "../../components/moataz/TargetCareerComponents/AllPrefrences/CityPref"
 import TimePref from "../../components/moataz/TargetCareerComponents/AllPrefrences/TimePref"
 import { getCvText } from "../../api/profileApi"
+import useCvText from "../../hooks/useCvText"
 
 const MOCK_API = "https://6b1a54fd9db001fe3a895252.mockapi.io"
 const AI_API = "http://localhost:5000/api/skill-gap"
 
 const TargetCareer = () => {
+    const savedCvText = useCvText()
     const { data: jobs, error: jobsError } = useFetch<JobCardInfo[]>(`${MOCK_API}/jobs`)
     const [SelectedJob, SetSelectedJob] = useState("")
     const [loading, setLoading] = useState(false)
@@ -86,7 +88,7 @@ const TargetCareer = () => {
                         <TimePref />
                     </section>
 
-                    <button type="submit" disabled={loading} className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer hover:bg-purple-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button type="submit" disabled={loading || !savedCvText} className="bg-purple-300 text-purple-900 font-bold rounded-lg p-3 cursor-pointer hover:bg-purple-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                         {loading ? "جاري التحليل..." : "حفظ"}
                     </button>
                 </form>
