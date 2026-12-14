@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
 interface NavItem {
   to: string;
@@ -13,32 +13,27 @@ const navItems: NavItem[] = [
 ];
 
 export default function ProfileNav() {
-  const { pathname } = useLocation();
-
   return (
     <nav
-      dir="rtl"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-700/70 bg-slate-900/80 p-2"
       aria-label="تنقل الملف الشخصي"
-      className="mx-auto my-4 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-700/60 bg-slate-900/90 p-2 shadow-lg backdrop-blur"
     >
-      {navItems.map((item) => {
-        const isActive = pathname === item.to;
-
-        return (
-          <Link
-            key={item.to}
-            to={item.to}
-            aria-current={isActive ? 'page' : undefined}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+      {navItems.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === "/account"}
+          className={({ isActive }) =>
+            `rounded-xl px-4 py-2 text-sm font-medium transition duration-200 ${
               isActive
-                ? "bg-teal-500 text-slate-950 shadow-sm"
-                : "text-slate-200 hover:bg-slate-800 hover:text-white"
-            }`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+                ? "bg-purple-600 text-white shadow-sm"
+                : "bg-slate-800/70 text-slate-200 hover:bg-slate-700 hover:text-white"
+            }`
+          }
+        >
+          {item.label}
+        </NavLink>
+      ))}
     </nav>
   );
 }
