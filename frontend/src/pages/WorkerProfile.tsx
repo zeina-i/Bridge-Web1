@@ -3,6 +3,7 @@ import Icon from '../components/Icon'
 import PageLayout from '../components/PageLayout'
 import WorkerPortfolio, { type Worker } from '../components/WorkerPortfolio'
 import { WORKERS_API_URL } from '../components/api'
+import { phoneLink } from '../components/contactLinks'
 import { textList } from '../components/listings'
 import { useApiData } from '../components/useApiData'
 
@@ -20,6 +21,8 @@ function WorkerProfile({ workerId }: { workerId: string }) {
 function WorkerContent({ worker, workerId }: { worker: Worker; workerId: string }) {
   const panel = 'rounded-xl bg-[#1e1e2e] p-4'
   const skills = textList(worker.skills)
+  const phone = phoneLink(worker.phone)
+  const email = typeof worker.email === 'string' ? worker.email.trim() : ''
   const metrics = [
     { label: 'سنوات خبرة', value: worker.experienceYears != null ? `${worker.experienceYears}+` : worker.experience || '—', icon: 'award' },
     { label: 'مشروع منجز', value: worker.completedProjects ?? '—', icon: 'check' },
@@ -64,10 +67,10 @@ function WorkerContent({ worker, workerId }: { worker: Worker; workerId: string 
         {skills.length ? <ul className="mt-3 flex flex-wrap gap-2">{skills.map((skill, index) => <li key={index} className="rounded bg-[#0d0d1c] px-3 py-2 text-sm text-[#75d4e8]">{skill}</li>)}</ul> : <p className="mt-3 text-sm text-[#ccc3d3]">لم تُضف مهارات بعد.</p>}
       </section>
       <WorkerPortfolio projects={worker.projects} reviews={worker.reviews} />
-      <div className="flex gap-2 rounded-2xl bg-[#292839] p-2">
-        <fieldset disabled={!worker.email} className="flex-1 disabled:opacity-40"><Button text="مراسلة" icon="message" onClick={() => { if (worker.email) window.location.href = `mailto:${worker.email}` }} className="w-full bg-[#1e1e2e]! text-[#d7baff]!" /></fieldset>
-        <fieldset disabled={!worker.phone} className="flex-[2] disabled:opacity-40"><Button text="طلب خدمة مباشر" onClick={() => { if (worker.phone) window.location.href = `tel:${worker.phone}` }} className="w-full" /></fieldset>
-      </div>
+      {email || phone ? <div className="flex flex-wrap gap-2 rounded-2xl bg-[#292839] p-2">
+        {email && <Button text="راسل الحرفي" icon="mail" onClick={() => { window.location.href = `mailto:${encodeURIComponent(email)}` }} className="flex-1 bg-[#1e1e2e]! text-[#d7baff]!" />}
+        {phone && <Button text="اتصل بالحرفي" icon="phone" onClick={() => { window.location.href = `tel:${phone}` }} className="flex-1" />}
+      </div> : <p className="rounded-xl bg-[#1e1e2e] p-4 text-sm text-[#ccc3d3]">لم يضف الحرفي وسيلة تواصل بعد.</p>}
     </>
   )
 }

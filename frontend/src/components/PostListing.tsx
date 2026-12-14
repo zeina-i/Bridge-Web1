@@ -2,6 +2,7 @@ import Button from './Button'
 import { useState } from 'react'
 import { WORKERS_API_URL, postListing } from './api'
 import type { Listing } from './listings'
+import { phoneLink } from './contactLinks'
 
 type PostListingProps = {
   onClose: () => void
@@ -19,17 +20,27 @@ const fields = [
 function PostListing({ onClose, onCreated }: PostListingProps) {
   const [data, setData] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
   async function handleSubmit() {
     if (saving) return
+    const email = data.email?.trim() ?? ''
+    const phone = phoneLink(data.phone)
+    if (!email && !phone) {
+      setError('أدخل بريدًا إلكترونيًا أو رقم هاتف صحيحًا ليستطيع أصحاب العمل التواصل معك.')
+      return
+    }
+    if (data.phone?.trim() && !phone) {
+      setError('تأكد من رقم الهاتف أو اترك الحقل فارغًا إذا أضفت بريدًا إلكترونيًا.')
+      return
+    }
     setSaving(true)
-    setError(false)
-    const record = { ...data, createdAt: new Date().toISOString() }
+    setError('')
+    const record = { ...data, email, phone, createdAt: new Date().toISOString() }
     const saved: Listing | null = await postListing(WORKERS_API_URL, record).catch(() => null)
     setSaving(false)
     if (saved?.id) onCreated(saved)
-    else setError(true)
+    else setError('تعذّر نشر الإعلان. حاول مرة أخرى.')
   }
 
   return (
@@ -48,6 +59,17 @@ function PostListing({ onClose, onCreated }: PostListingProps) {
           <input name={name} value={data[name] ?? ''} onChange={(event) => setData({ ...data, [name]: event.target.value })} required className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
         </label>
       ))}
+      <fieldset className="mt-3 grid gap-3 sm:grid-cols-2">
+        <legend className="text-sm text-[#ccc3d3]">أضف وسيلة تواصل واحدة على الأقل. ستظهر وسائل التواصل في ملفك.</legend>
+        <label className="text-sm text-[#ccc3d3]">
+          البريد الإلكتروني
+          <input name="email" type="email" autoComplete="email" value={data.email ?? ''} onChange={event => setData({ ...data, email: event.target.value })} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+        </label>
+        <label className="text-sm text-[#ccc3d3]">
+          رقم الهاتف
+          <input name="phone" type="tel" autoComplete="tel" dir="ltr" value={data.phone ?? ''} onChange={event => setData({ ...data, phone: event.target.value })} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+        </label>
+      </fieldset>
       <label className="mt-3 block text-sm text-[#ccc3d3]">
         نبذة عنك
         <textarea name="bio" value={data.bio ?? ''} onChange={(event) => setData({ ...data, bio: event.target.value })} rows={3} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
@@ -55,7 +77,7 @@ function PostListing({ onClose, onCreated }: PostListingProps) {
       <fieldset disabled={saving} className="mt-3">
         <Button type="submit" text={saving ? 'جاري النشر...' : 'نشر الإعلان'} />
       </fieldset>
-      {error && <p role="status" className="mt-2 text-sm text-[#ffb4ab]">تعذّر نشر الإعلان. حاول مرة أخرى.</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-[#ffb4ab]">{error}</p>}
     </form>
   )
 }
