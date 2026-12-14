@@ -3,14 +3,16 @@ import { useEffect, useState } from "react";
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
 
+type Certificate = { name: string };
+
 export default function CertificatesSection() {
-  const [certificate, setCertificate] = useState<any>(null);
+  const [certificate, setCertificate] = useState<Certificate | null>(null);
 
   useEffect(() => {
     fetch(PROFILE_API_URL)
       .then((res) => res.json())
-      .then((data) => {
-        setCertificate(data[0]?.certificates?.[0]);
+      .then((data: { certificates?: Certificate[] }[]) => {
+        setCertificate(data[0]?.certificates?.[0] ?? null);
       });
   }, []);
 
