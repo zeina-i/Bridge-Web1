@@ -1,41 +1,36 @@
+import { Link } from 'react-router-dom';
+import { Selection } from '../types';
 
-
-
-type DashboardStatsProps = {
+interface DashboardStatsProps {
   activeJobs: number;
   totalApplicants: number;
   underReview: number;
   interviews: number;
-};
+  onSelect: (selection: Selection) => void;
+}
 
-function DashboardStats({
-  activeJobs,
-  totalApplicants,
-  underReview,
-  interviews
-}: DashboardStatsProps) {
+function DashboardStats({ activeJobs, totalApplicants, underReview, interviews, onSelect }: DashboardStatsProps) {
   return (
-    <div className="grid grid-cols-2 gap-4 mt-5">
-      <div className="bg-slate-800 p-4 rounded-xl">
-        <span className="text-2xl font-bold text-purple-400">{activeJobs}</span>
-        <p className="text-gray-300 text-sm mt-2">الوظائف النشطة</p>
+    <section id="stats" aria-label="ملخص إحصائيات النظام">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+        <Link to="/applicants" onClick={() => onSelect({})} className="bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
+          <p className="text-gray-300 text-sm">الوظائف النشطة</p>
+          <p className="text-2xl font-bold mt-2 text-white">{activeJobs}</p>
+        </Link>
+        <Link to="/applicants" onClick={() => onSelect({})} className="bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
+          <p className="text-gray-300 text-sm">إجمالي المتقدمين</p>
+          <p className="text-2xl font-bold mt-2 text-white">{totalApplicants}</p>
+        </Link>
+        <Link to="/applicants" onClick={() => onSelect({ status: 'pending' })} className="bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
+          <p className="text-gray-300 text-sm">طلبات قيد الفحص</p>
+          <p className="text-2xl font-bold mt-2 text-white">{underReview}</p>
+        </Link>
+        <Link to="/applicants" onClick={() => onSelect({ status: 'interview' })} className="bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
+          <p className="text-gray-300 text-sm">مقابلات مجدولة</p>
+          <p className="text-2xl font-bold mt-2 text-white">{interviews}</p>
+        </Link>
       </div>
-
-      <div className="bg-slate-800 p-4 rounded-xl">
-        <span className="text-2xl font-bold text-purple-400">{totalApplicants}</span>
-        <p className="text-gray-300 text-sm mt-2">إجمالي المتقدمين</p>
-      </div>
-
-      <div className="bg-slate-800 p-4 rounded-xl">
-        <span className="text-2xl font-bold text-purple-400">{underReview}</span>
-        <p className="text-gray-300 text-sm mt-2">طلبات قيد الفحص</p>
-      </div>
-
-      <div className="bg-slate-800 p-4 rounded-xl">
-        <span className="text-2xl font-bold text-purple-400">{interviews}</span>
-        <p className="text-gray-300 text-sm mt-2">مقابلات مجدولة</p>
-      </div>
-    </div>
+    </section>
   );
 }
 

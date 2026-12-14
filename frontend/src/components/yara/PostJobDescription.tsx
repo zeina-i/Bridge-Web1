@@ -1,21 +1,13 @@
 
-import { useState } from "react";
+import FormField from "./FormField";
 
-function PostJobDescription() {
+interface PostJobDescriptionProps {
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}
 
-  const [description, setDescription] = useState("");
-  const [savedDescription, setSavedDescription] = useState("");
-
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setDescription(event.target.value);
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter") {
-      setSavedDescription(description);
-      setDescription("");
-    }
-  }
+function PostJobDescription({ value, error, onChange }: PostJobDescriptionProps) {
 
   return (
     <section>
@@ -26,26 +18,12 @@ function PostJobDescription() {
           الوصف الوظيفي والمسؤوليات
         </h4>
 
-        <div className="mt-5">
-          <label className="block text-cyan-300 text-sm font-semibold mb-2">
-            المهام -بيئة -والاهداف المتوقعه
-          </label>
-
-          <input
-            type="text"
-            placeholder="مثال:وضح باختصار ماذا سيفعل المرشح يوميا وما هي المشاريع الرئيسية التي سيعمل عليها خلال فترة العنل او التدريب "
-            value={description}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            className="w-full bg-[#1E1E2E] border border-gray-600 rounded-xl px-4 py-3 text-white outline-none focus:border-cyan-400 text-right"
-          />
-        </div>
+        <FormField id="description" label="المهام وبيئة العمل والأهداف المتوقعة" multiline rows={5}
+          required maxLength={5000} value={value} error={error} onChange={onChange}
+          placeholder="وضح ماذا سيفعل المرشح يوميًا والمشاريع التي سيعمل عليها خلال العمل أو التدريب."/>
 
       </div>
 
-      <p className="text-white mt-3 text-right">
-        {savedDescription}
-      </p>
 
     </section>
   );

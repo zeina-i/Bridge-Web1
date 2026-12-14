@@ -1,16 +1,7 @@
-function PostJobBasicInfo() {
+import FormField from "./FormField";
+import { JobSectionProps } from '../types';
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    console.log(event.target.value);
-  }
-
-  function handleFocus() {
-    console.log("تم الدخول إلى حقل الوظيفة");
-  }
-
-  function handleBlur() {
-    console.log("تم الخروج من حقل الوظيفة");
-  }
+function PostJobBasicInfo({ job, errors, onChange }: JobSectionProps) {
 
   return (
     <section className="mt-3">
@@ -29,36 +20,12 @@ function PostJobBasicInfo() {
 
         </div>
 
-        <div className="mb-5">
-
-          <label className="block text-cyan-300 text-sm font-semibold mb-2">
-            التصنيف والمجال الأكاديمي
-          </label>
-
-          <input
-            type="text"
-            placeholder="مثال: تكنولوجيا المعلومات"
-            className="w-full bg-[#1E1E2E] border border-gray-600 rounded-xl px-4 py-3 text-white outline-none focus:border-cyan-400"
-          />
-
-        </div>
-
-        <div>
-
-          <label className="block text-cyan-300 text-sm font-semibold mb-2">
-            مسمى الوظيفة أو التدريب
-          </label>
-
-          <input
-            type="text"
-            placeholder="مثال: Frontend Developer"
-            onChange={handleChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            className="w-full bg-[#1E1E2E] border border-gray-600 rounded-xl px-4 py-3 text-white outline-none focus:border-cyan-400"
-          />
-
-        </div>
+        <FormField id="specialty" label="التصنيف والمجال الأكاديمي" type="text" required maxLength={100}
+          placeholder="مثال: تكنولوجيا المعلومات" value={job.specialty} error={errors.specialty}
+          onChange={value => onChange('specialty', value)}/>
+        <FormField id="title" label="مسمى الوظيفة أو التدريب" type="text" required maxLength={100}
+          placeholder="مثال: Frontend Developer" value={job.title} error={errors.title}
+          onChange={value => onChange('title', value)}/>
 
       </div>
 
