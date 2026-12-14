@@ -34,7 +34,7 @@ function ContactForm() {
       })
       const result = await response.json()
       if (!response.ok || result.success !== true) {
-        setFeedback(result.message || 'تعذّر إرسال الاستفسار. حاول مرة أخرى.')
+        setFeedback('تعذّر إرسال الاستفسار. حاول مرة أخرى.')
         return
       }
       form.reset()
@@ -50,7 +50,7 @@ function ContactForm() {
     <section className="rounded-xl bg-[#1e1e2e] p-4">
       <h2 className="flex items-center gap-2 font-semibold"><Icon name="mail" />نموذج إرسال استفسار مباشر</h2>
       <p className="mt-2 text-xs leading-6 text-[#ccc3d3]">
-        أدخل بياناتك وتفاصيل استفسارك أو اقتراحك.
+        أرسل استفسارك أو اقتراحك إلى فريق دعم جسر.
       </p>
       <form onSubmit={sendInquiry}>
         <fieldset disabled={sending} className="mt-5 flex flex-col gap-4">
