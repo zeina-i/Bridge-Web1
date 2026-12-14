@@ -1,4 +1,4 @@
-﻿import { Applicant, Job } from '../types.js';
+﻿import type { Applicant, Job } from '../types.js';
 
 export const statusLabels = {
   pending: 'قيد المراجعة',

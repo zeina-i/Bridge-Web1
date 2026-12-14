@@ -1,5 +1,5 @@
 import FormField from "./FormField";
-import { JobSectionProps } from '../types';
+import type { JobSectionProps } from '../../types';
 
 function PostJobBasicInfo({ job, errors, onChange }: JobSectionProps) {
 

@@ -1,4 +1,4 @@
-import { Activity, Applicant, Job } from '../types';
+import type { Activity, Applicant, Job } from '../types';
 import { statusLabels } from './format';
 
 export function makeActivities(jobs: Job[], applicants: Applicant[]): Activity[] {
