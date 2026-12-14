@@ -7,17 +7,31 @@ import ProfileNav from "../components/dashboard/ProfileNav";
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
 
+interface PortfolioProject {
+  id?: string | number;
+  title: string;
+  category: string;
+}
+
+interface ProfileResponseItem {
+  projects?: PortfolioProject[];
+}
+
 function Portfolio() {
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     fetch(PROFILE_API_URL)
       .then((res) => res.json())
-      .then((data) => {
-        setProjects(data[0]?.projects || []);
+      .then((data: ProfileResponseItem[]) => {
+        setProjects(Array.isArray(data?.[0]?.projects) ? data[0].projects : []);
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         console.error("Error fetching projects:", error);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -37,10 +51,14 @@ function Portfolio() {
       <PortfolioStats />
 
       <div className="space-y-4">
-        {projects.length > 0 ? (
+        {loading ? (
+          <p className="text-sm text-slate-400">
+            جاري تحميل المشاريع...
+          </p>
+        ) : projects.length > 0 ? (
           projects.map((project, index) => (
             <ProjectCard
-              key={index}
+              key={project.id ?? index}
               title={project.title}
               category={project.category}
             />
