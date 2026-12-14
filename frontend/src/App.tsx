@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import {
   HashRouter,
   Navigate,
@@ -89,4 +89,4 @@ function App() {
   )
 }
 
-export default App
+export default App;
