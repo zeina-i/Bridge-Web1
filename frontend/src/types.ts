@@ -19,6 +19,7 @@ export interface JobDraft {
 }
 
 export interface Job extends JobDraft {
+  employerId?: string;
   id: string;
   experience: string;
   status: 'active' | 'closed';

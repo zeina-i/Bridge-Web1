@@ -17,12 +17,16 @@ const tabs = [
   { value: 'workers', label: 'الحرفيون والمهنيون', icon: 'worker' },
 ] as const
 
+import { getSession, loginPath } from '../../utils/session'
+
 function Browse() {
   const [params, setParams] = useSearchParams()
   const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
   const isJob = activeTab === 'jobs'
   const { data, loading, error, setData } = useApiRequest<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, true)
-  const [showWorkerForm, setShowWorkerForm] = useState(false)
+  const [showWorkerForm, setShowWorkerForm] = useState(params.get('post') === '1')
+  const role = getSession()?.role
+  const canPost = isJob ? role === 'employer' : role === 'student'
   const items = getRecords(data)
   const category = categories.find(item => item.id === params.get('category'))
   const visibleItems = isJob && category ? items?.filter(item => jobCategory(item) === category.id) : items
@@ -63,7 +67,7 @@ function Browse() {
           ]} />
       ))}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#1a1a2a] p-4">
+      {(!role || canPost) && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#1a1a2a] p-4">
         <div className="flex items-start gap-2">
           <Icon name="plus" size={22} />
           <div>
@@ -73,9 +77,10 @@ function Browse() {
         </div>
         {isJob
           ? <Button text="نشر وظيفة" to="/post-job" />
+          : !role ? <Button text="سجّل لإضافة إعلانك" to={loginPath('student', '/browse?tab=workers&post=1')} />
           : <Button text="أضف إعلانك" onClick={() => setShowWorkerForm(true)} />}
-      </div>
-      {!isJob && showWorkerForm && <PostListing onCreated={addWorker} onClose={() => setShowWorkerForm(false)} />}
+      </div>}
+      {!isJob && role === 'student' && showWorkerForm && <PostListing onCreated={addWorker} onClose={() => setShowWorkerForm(false)} />}
     </PageLayout>
   )
 }

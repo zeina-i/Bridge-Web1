@@ -1,14 +1,14 @@
 import { Link, NavLink, useNavigate } from 'react-router'
+import { getSession, accountPath as homeFor } from '../../utils/session'
 import Icon from './Icon'
 
 function Navbar({ pageName }: { pageName?: string }) {
   const navigate = useNavigate()
-  const user = sessionStorage.getItem('bridgeUser') || localStorage.getItem('bridgeUser')
-  const role = sessionStorage.getItem('bridgeRole') || localStorage.getItem('bridgeRole')
-  const accountPath = user ? (role === 'employer' ? '/dashboard' : '/account') : '/login'
+  const user = getSession()
+  const accountPath = user ? homeFor(user.role) : '/login'
   function logout() {
     for (const storage of [sessionStorage, localStorage]) {
-      for (const key of ['bridgeUser', 'bridgeRole', 'cvText', 'cvReport', 'planId']) storage.removeItem(key)
+      for (const key of ['bridgeUser', 'bridgeRole', 'bridgeOwnerId', 'cvText', 'cvReport', 'planId']) storage.removeItem(key)
     }
     navigate('/login', { replace: true })
   }

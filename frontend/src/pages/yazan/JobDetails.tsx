@@ -5,7 +5,11 @@ import { JOBS_API_URL } from '../../api/api'
 import { normalizeJob, textList, type JobListing } from '../../components/shared/listings'
 import { useApiRequest } from '../../hooks/useApiData'
 
+import Button from '../../components/shared/Button'
+import { getSession, loginPath } from '../../utils/session'
+
 function JobDetails({ jobId }: { jobId: string }) {
+  const user = getSession()
   const { data: job, loading, error } = useApiRequest<JobListing>(`${JOBS_API_URL}/${encodeURIComponent(jobId)}`)
   return (
     <PageLayout title="تفاصيل الوظيفة" backTo="/browse" backText="الرجوع للوظائف">
@@ -13,7 +17,8 @@ function JobDetails({ jobId }: { jobId: string }) {
       {error && <p role="status" className="text-[#ffb4ab]">تعذّر تحميل الوظيفة. تأكد من الرابط وحاول مرة أخرى.</p>}
       {job && <>
           <JobContent job={normalizeJob(job)} />
-          {job.status === 'closed' ? <p className="rounded-lg bg-[#1e1e2e] p-4 text-sm">التقديم مغلق لهذه الوظيفة.</p> : <JobApplicationForm jobId={jobId} />}
+          {job.status === 'closed' ? <p className="rounded-lg bg-[#1e1e2e] p-4 text-sm">التقديم مغلق لهذه الوظيفة.</p> : !user ? <Button text="سجّل للتقديم على الوظيفة" to={loginPath('student', `/jobs/${encodeURIComponent(jobId)}`)} />
+          : user.role === 'student' && <JobApplicationForm jobId={jobId} />}
         </>}
     </PageLayout>
   )

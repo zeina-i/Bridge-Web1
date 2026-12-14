@@ -1,3 +1,4 @@
+import { getSession } from '../../utils/session'
 import { useState, type FormEvent } from 'react'
 import Button from '../shared/Button'
 import Icon from '../shared/Icon'
@@ -20,6 +21,7 @@ export default function JobApplicationForm({ jobId }: { jobId: string }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (sending || submitted) return
+    if (getSession()?.role !== 'student') { setError('سجّل الدخول بحساب باحث عن عمل للمتابعة.'); return }
     const form = event.currentTarget
     const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()

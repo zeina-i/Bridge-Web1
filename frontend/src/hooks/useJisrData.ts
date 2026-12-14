@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getSession } from '../utils/session';
 import { addJob, getJobs } from '../api/jobsApi';
 import { getApplicants, saveApplicant } from '../api/applicantsApi';
 import type { Applicant, ApplicantChange, Job, JobDraft, StatusEvent } from '../types';
@@ -7,12 +8,14 @@ import { hasJobErrors, normalizeSalary, validateJob } from '../utils/validation'
 const emptyJobs: Job[] = [];
 const emptyApplicants: Applicant[] = [];
 
-export function useJobs() {
+export function useJobs(ownerId: string) {
   const [jobs, setJobs] = useState(emptyJobs);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   async function publishJob(jobData: JobDraft) {
+    const user = getSession();
+    if (!ownerId || user?.role !== 'employer' || user.ownerId !== ownerId) throw new Error('غير مصرح');
     if (hasJobErrors(validateJob(jobData))) {
       throw new Error('بيانات الوظيفة غير مكتملة.');
     }
@@ -25,6 +28,7 @@ export function useJobs() {
 
     const newJob = {
       ...jobData,
+      employerId: ownerId,
       title: jobData.title.trim(),
       specialty: jobData.specialty.trim(),
       location: jobData.location.trim(),
@@ -52,7 +56,7 @@ export function useJobs() {
     async function loadJobs() {
       try {
         const result = await getJobs();
-        setJobs(result);
+        setJobs(result.filter(job => ownerId && job.employerId === ownerId));
       } catch (error) {
         console.log('Error:', error);
         setError('تعذر جلب الوظائف');
@@ -64,12 +68,12 @@ export function useJobs() {
     void loadJobs();
     window.addEventListener('focus', loadJobs);
     return () => window.removeEventListener('focus', loadJobs);
-  }, []);
+  }, [ownerId]);
 
   return { jobs, loading, error, publishJob };
 }
 
-export function useApplicants() {
+export function useApplicants(jobs: Job[]) {
   const [applicants, setApplicants] = useState(emptyApplicants);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -81,6 +85,8 @@ export function useApplicants() {
         selected = applicants[i];
       }
     }
+    const user = getSession();
+    if (user?.role !== 'employer' || !user.ownerId || !jobs.some(job => job.id === selected?.jobId && job.employerId === user.ownerId)) throw new Error('غير مصرح');
     if (!selected) {
       throw new Error('المتقدم غير موجود.');
     }
@@ -128,10 +134,11 @@ export function useApplicants() {
   }
 
   useEffect(function () {
+    let active = true;
     async function loadApplicants() {
       try {
-        const result = await getApplicants();
-        setApplicants(result);
+        const result = await Promise.all(jobs.map(job => getApplicants(job.id)));
+        if (active) setApplicants(result.flat());
       } catch (error) {
         console.log('Error:', error);
         setError('تعذر جلب المتقدمين');
@@ -144,10 +151,11 @@ export function useApplicants() {
     window.addEventListener('focus', loadApplicants);
     window.addEventListener('applications-updated', loadApplicants);
     return () => {
+      active = false;
       window.removeEventListener('focus', loadApplicants);
       window.removeEventListener('applications-updated', loadApplicants);
     };
-  }, []);
+  }, [jobs]);
 
   return { applicants, loading, error, changeStatus };
 }

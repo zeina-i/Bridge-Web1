@@ -1,3 +1,4 @@
+import { getSession } from '../../utils/session'
 import Button from '../shared/Button'
 import { useState } from 'react'
 import { WORKERS_API_URL, postListing } from '../../api/api'
@@ -24,6 +25,7 @@ function PostListing({ onClose, onCreated }: PostListingProps) {
 
   async function handleSubmit() {
     if (saving) return
+    if (getSession()?.role !== 'student') { setError('سجّل الدخول بحساب باحث عن عمل للمتابعة.'); return }
     const email = data.email?.trim() ?? ''
     const phone = phoneLink(data.phone)
     if (!email && !phone) {

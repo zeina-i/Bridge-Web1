@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import {
   HashRouter,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -39,6 +40,8 @@ import type {
   JobDraft,
   Selection,
 } from './types'
+
+import { accountPath, getSession, loginPath, type UserRole } from './utils/session'
 
 const emptyFilters: ApplicantFilters = { jobId: '', status: '', applicantId: '', search: '' }
 
@@ -107,18 +110,21 @@ function WorkerRoute() {
   return <WorkerProfile key={workerId} workerId={workerId} />
 }
 
-function AppRoutes() {
+function RequireRole({ role }: { role: UserRole }) {
   const { pathname, search } = useLocation()
+  const user = getSession()
+  if (!user) return <Navigate to={loginPath(role, pathname + search)} replace />
+  if (user.role !== role) return <Navigate to={accountPath(user.role)} replace />
+  return <Outlet />
+}
+
+function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
   const [filters, setFilters] = useState(emptyFilters)
 
-  const jobsData = useJobs()
-  const applicantsData = useApplicants()
+  const jobsData = useJobs(ownerId)
   const jobs = jobsData.jobs
+  const applicantsData = useApplicants(jobs)
   const applicants = applicantsData.applicants
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
 
   const activities = makeActivities(jobs, applicants)
   const stats = getStats(jobs, applicants)
@@ -153,6 +159,56 @@ function AppRoutes() {
     error = applicantsData.error
   }
 
+  if (page === "/dashboard") return (
+    <div className="yara-portal flex flex-1 flex-col">
+      <CompanyDashboard
+        jobs={jobs}
+        applicants={applicants}
+        activities={activities}
+        activeJobs={stats.activeJobs}
+        totalApplicants={stats.totalApplicants}
+        underReview={stats.underReview}
+        interviews={stats.interviews}
+        loading={loading}
+        error={error}
+        onSelect={handleSelect}
+        onUpdate={handleUpdate}
+      />
+    </div>
+  )
+  if (page === "/post-job") return (
+    <div className="yara-portal flex flex-1 flex-col">
+      <PostJob fromBrowse onPublish={handlePublish} onSelect={handleSelect} />
+    </div>
+  )
+  return (
+    <div className="yara-portal flex flex-1 flex-col">
+      <ApplicantsPage
+        jobs={jobs}
+        applicants={applicants}
+        onUpdate={handleUpdate}
+        filters={filters}
+        onFiltersChange={setFilters}
+        loading={loading}
+        error={error}
+      />
+    </div>
+  )
+}
+
+function AppRoutes() {
+  const { pathname, search } = useLocation()
+  const user = getSession()
+  const [, refreshSession] = useState(0)
+  useEffect(() => {
+    function refresh(event: StorageEvent) {
+      if (!event.key || event.key.startsWith('bridge')) refreshSession(value => value + 1)
+    }
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [])
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+
   return (
     <div dir="rtl" lang="ar" className="flex min-h-dvh flex-col bg-[#121221] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-[#e3e0f7]">
       <Navbar />
@@ -160,63 +216,24 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginRegister />} />
-          <Route path="/ai-coach" element={<AICoach />} />
-          <Route path="/career-goal" element={<TargetCareer />} />
-          <Route path="/skill-analysis" element={<SkillAnalysis />} />
           <Route path="/categories" element={<CategorySelection />} />
           <Route path="/search" element={<AdvancedSearch key={search} />} />
           <Route path="/browse" element={<Browse />} />
-          <Route
-            path="/dashboard"
-            element={
-              <div className="yara-portal flex flex-1 flex-col">
-                <CompanyDashboard
-                  jobs={jobs}
-                  applicants={applicants}
-                  activities={activities}
-                  activeJobs={stats.activeJobs}
-                  totalApplicants={stats.totalApplicants}
-                  underReview={stats.underReview}
-                  interviews={stats.interviews}
-                  loading={loading}
-                  error={error}
-                  onSelect={handleSelect}
-                  onUpdate={handleUpdate}
-                />
-              </div>
-            }
-          />
-          <Route
-            path="/post-job"
-            element={
-              <div className="yara-portal flex flex-1 flex-col">
-                <PostJob fromBrowse onPublish={handlePublish} onSelect={handleSelect} />
-              </div>
-            }
-          />
-          <Route
-            path="/applicants"
-            element={
-              <div className="yara-portal flex flex-1 flex-col">
-                <ApplicantsPage
-                  jobs={jobs}
-                  applicants={applicants}
-                  onUpdate={handleUpdate}
-                  filters={filters}
-                  onFiltersChange={setFilters}
-                  loading={loading}
-                  error={error}
-                />
-              </div>
-            }
-          />
           <Route path="/jobs/:jobId" element={<JobRoute />} />
           <Route path="/workers/:workerId" element={<WorkerRoute />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/account" element={<Dashboard />} />
-          <Route path="/account/edit" element={<EditProfile />} />
-          <Route path="/account/cv" element={<CVBuilder />} />
-          <Route path="/account/portfolio" element={<Portfolio />} />
+          <Route element={<RequireRole role="student" />}>
+            <Route path="/ai-coach" element={<AICoach />} />
+            <Route path="/career-goal" element={<TargetCareer />} />
+            <Route path="/skill-analysis" element={<SkillAnalysis />} />
+            <Route path="/account" element={<Dashboard />} />
+            <Route path="/account/edit" element={<EditProfile />} />
+            <Route path="/account/cv" element={<CVBuilder />} />
+            <Route path="/account/portfolio" element={<Portfolio />} />
+          </Route>
+          <Route element={<RequireRole role="employer" />}>
+            {['/dashboard', '/post-job', '/applicants'].map(path => <Route key={path} path={path} element={<EmployerPages key={user?.ownerId} ownerId={user?.ownerId ?? ''} page={path} />} />)}
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

@@ -4,6 +4,7 @@ import { EMPLOYER_API_URL, JOBS_API_URL } from './api';
 export const API_URL = EMPLOYER_API_URL;
 
 interface RawJob {
+  employerId?: string;
   company?: string;
   responsibilities?: string | string[];
   benefits?: string | string[];
@@ -85,6 +86,7 @@ export async function getJobs() {
 }
 
 export interface NewJobData {
+  employerId: string;
   specialty: string;
   title: string;
   contractType: string;

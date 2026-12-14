@@ -1,12 +1,13 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
-type UserRole = 'student' | 'employer'
+import { accountPath, type UserRole } from '../../utils/session'
 
 interface DemoUser {
   identifier: string
   password: string
   role: UserRole
+  ownerId?: string
   fullName?: string
 }
 
@@ -17,8 +18,9 @@ const DEMO_USERS: DemoUser[] = [
 
 export default function LoginRegister() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [role, setRole] = useState<UserRole>('student')
+  const [role, setRole] = useState<UserRole>(params.get('role') === 'employer' ? 'employer' : 'student')
   const [fullName, setFullName] = useState<string>('')
   const [identifier, setIdentifier] = useState<string>('')
   const [password, setPassword] = useState<string>('')
@@ -32,10 +34,17 @@ export default function LoginRegister() {
     localStorage.removeItem('bridgeRole')
     sessionStorage.removeItem('bridgeUser')
     sessionStorage.removeItem('bridgeRole')
+    sessionStorage.removeItem('bridgeOwnerId')
+    localStorage.removeItem('bridgeOwnerId')
     const storage = remember ? localStorage : sessionStorage
     storage.setItem('bridgeUser', user.identifier)
     storage.setItem('bridgeRole', user.role)
-    navigate(user.role === 'employer' ? '/dashboard' : '/account', { replace: true })
+    if (user.ownerId) storage.setItem('bridgeOwnerId', user.ownerId)
+    const next = params.get('next') || ''
+    const allowed = user.role === 'employer'
+      ? /^\/(dashboard|applicants|post-job)(\?|$)/
+      : /^\/(account(?:\/(?:edit|cv|portfolio))?|ai-coach|career-goal|skill-analysis|browse|jobs\/[^/?#]+)(\?|$)/
+    navigate(allowed.test(next) ? next : accountPath(user.role), { replace: true })
   }
 
   const clearMessages = () => {
@@ -93,21 +102,20 @@ export default function LoginRegister() {
       return
     }
 
-    DEMO_USERS.push({
+    const user: DemoUser = {
+      ownerId: crypto.randomUUID(),
       identifier: cleanId,
       password: cleanPass,
       role,
       fullName: fullName.trim(),
-    })
-    finishLogin({ identifier: cleanId, password: cleanPass, role }, true)
+    }
+    DEMO_USERS.push(user)
+    finishLogin(user, true)
   }
 
   const handleSocialLogin = (provider: string) => {
     clearMessages()
-    const demoId = provider === 'Google' ? 'google.user@bridge.com' : 'najah.student@stu.najah.edu'
-    localStorage.setItem('bridgeUser', demoId)
-    localStorage.setItem('bridgeRole', role)
-    setSuccessMsg(`تم تسجيل الدخول عبر ${provider} بنجاح`)
+    setErrorMsg('الدخول عبر ' + provider + ' غير متاح في النسخة التجريبية.')
   }
 
   return (
@@ -263,7 +271,7 @@ export default function LoginRegister() {
               </label>
               <button
                 type="button"
-                onClick={() => setSuccessMsg('تم إرسال رابط استعادة كلمة المرور إلى بريدك')}
+                onClick={() => setSuccessMsg('استعادة كلمة المرور غير متاحة في النسخة التجريبية.')}
                 className="text-purple-300 hover:underline"
               >
                 نسيت كلمة المرور؟

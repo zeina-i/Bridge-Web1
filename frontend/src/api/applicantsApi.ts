@@ -52,8 +52,9 @@ function normalizeApplicant(item: RawApplicant): Applicant {
   };
 }
 
-export async function getApplicants() {
-  const response = await fetch(APPLICANTS_API_URL, { cache: 'no-store' });
+export async function getApplicants(jobId: string) {
+  const response = await fetch(APPLICANTS_API_URL + '?' + new URLSearchParams({ jobId }), { cache: 'no-store' });
+  if (response.status === 404) return [];
   if (!response.ok) {
     throw new Error('حدث خطأ أثناء جلب المتقدمين');
   }
@@ -64,7 +65,7 @@ export async function getApplicants() {
       applicants[applicants.length] = normalizeApplicant(data[i] as RawApplicant);
     }
   }
-  return applicants;
+  return applicants.filter(item => item.jobId === jobId);
 }
 
 export async function saveApplicant(applicant: Applicant) {
