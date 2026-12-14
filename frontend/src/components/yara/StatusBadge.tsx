@@ -1,5 +1,5 @@
-import { statusLabels } from "../utils/format";
-import { ApplicantStatus } from '../types';
+import { statusLabels } from "../../utils/format";
+import type { ApplicantStatus } from '../../types';
 
 const colors = {
   pending: 'bg-slate-700 text-cyan-300',

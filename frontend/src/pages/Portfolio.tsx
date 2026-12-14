@@ -1,21 +1,19 @@
-import BottomNav from "../components/dashboard/BottomNav";
+import ProfileNav from "../components/dashboard/ProfileNav";
 
 function Portfolio() {
   return (
-    <div
-      className="min-h-screen bg-slate-950 text-white p-4 pb-24"
+    <main
+      className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 text-white"
       dir="rtl"
     >
-      <h1 className="text-2xl font-bold mb-6">
-        Portfolio
-      </h1>
+      <h1 className="text-2xl font-bold mb-2">معرض الأعمال</h1>
 
-      <p className="text-slate-400">
-        صفحة المشاريع قيد التطوير
+      <p className="mt-2 text-sm text-[#ccc3d3]">
+        لا توجد مشاريع لعرضها حاليًا.
       </p>
 
-      <BottomNav activePage="portfolio" />
-    </div>
+      <ProfileNav />
+    </main>
   );
 }
 

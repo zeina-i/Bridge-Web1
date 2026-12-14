@@ -19,7 +19,7 @@ export async function getDataFromServer<T>(url: string, signal?: AbortSignal): P
   return data
 }
 
-export async function postListing(url: string, record: Record<string, string>) {
+export async function postListing(url: string, record: Record<string, string | string[]>) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

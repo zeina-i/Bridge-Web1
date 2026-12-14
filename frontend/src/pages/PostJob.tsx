@@ -1,16 +1,18 @@
-import { FormEvent, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Header from './Header';
-import PostJobInfo from './PostJobInfo';
-import PostJobTip from './PostJobTip';
-import PostJobBasicInfo from './PostJobBasicInfo';
-import PostJobContract from './PostJobContract';
-import PostJobSkills from './PostJobSkills';
-import PostJobDescription from './PostJobDescription';
-import Footer from './Footer';
-import Message from './Message';
+import Button from '../components/Button';
+import PageLayout from '../components/PageLayout';
+import Header from '../components/yara/Header';
+import PostJobInfo from '../components/yara/PostJobInfo';
+import PostJobTip from '../components/yara/PostJobTip';
+import PostJobBasicInfo from '../components/yara/PostJobBasicInfo';
+import PostJobContract from '../components/yara/PostJobContract';
+import PostJobSkills from '../components/yara/PostJobSkills';
+import PostJobDescription from '../components/yara/PostJobDescription';
+import Footer from '../components/yara/Footer';
+import Message from '../components/yara/Message';
 import { hasJobErrors, validateJob } from '../utils/validation';
-import { Job, JobDraft, JobErrors, JobField, Selection } from '../types';
+import type { Job, JobDraft, JobErrors, JobField, Selection } from '../types';
 
 const emptyJob: JobDraft = {
   specialty: '', title: '', contractType: '', location: '', salary: '',
@@ -18,11 +20,12 @@ const emptyJob: JobDraft = {
 };
 
 interface PostJobProps {
-  onPublish: (job: JobDraft, onSuccess: (savedJob: Job) => void) => void;
-  onSelect: (selection: Selection) => void;
+  fromBrowse?: boolean;
+  onPublish: (job: JobDraft, onSuccess: (savedJob: Job) => void) => void | Promise<void>;
+  onSelect?: (selection: Selection) => void;
 }
 
-function PostJob({ onPublish, onSelect }: PostJobProps) {
+function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
   const [job, setJob] = useState(emptyJob);
   const [errors, setErrors] = useState<JobErrors>({});
   const [published, setPublished] = useState<Job | null>(null);
@@ -66,20 +69,19 @@ function PostJob({ onPublish, onSelect }: PostJobProps) {
       });
       setJob(emptyJob);
       setErrors({});
-    } catch (error) {
+    } catch {
       setSaveError('تعذر نشر الوظيفة. تأكد من الاتصال وحاول مرة أخرى.');
     } finally {
       setSaving(false);
     }
   }
 
-  return (
-    <div className="min-h-screen bg-[#070717] text-white">
-      <Header title="Post New Job" back activePage="post-job" />
+  const content = (
+    <>
       <PostJobInfo />
       <PostJobTip />
       <form onSubmit={handleSubmit} noValidate>
-        <fieldset className="min-w-0">
+        <fieldset disabled={saving} className="min-w-0">
           <PostJobBasicInfo job={job} errors={errors} onChange={changeField} />
           <PostJobContract job={job} errors={errors} onChange={changeField} />
           <PostJobSkills skills={job.skills} error={errors.skills} onChange={changeSkills} />
@@ -88,14 +90,33 @@ function PostJob({ onPublish, onSelect }: PostJobProps) {
           {saveError && <Message type="error">{saveError}</Message>}
           {published && <>
             <Message>{`تم نشر وظيفة "${published.title}" بنجاح.`}</Message>
-            <Link to="/applicants" onClick={() => onSelect({ jobId: published.id })} className="text-cyan-300 underline mb-3 block">عرض المتقدمين على هذه الوظيفة</Link>
+            <div className="flex flex-wrap gap-2">
+              {fromBrowse && <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />}
+              <Link to={`/applicants?jobId=${encodeURIComponent(published.id)}`} onClick={() => onSelect?.({ jobId: published.id })} className="inline-flex min-h-10 items-center rounded-lg bg-slate-700 px-4 text-sm font-semibold text-white hover:bg-slate-600">
+                عرض المتقدمين على هذه الوظيفة
+              </Link>
+            </div>
           </>}
           <div className="flex flex-wrap gap-3 mt-5">
-            <button type="submit" disabled={saving} className="btn-primary">{saving ? 'جاري النشر...' : 'نشر الوظيفة'}</button>
-            <Link to="/dashboard" className="rounded-lg bg-slate-700 px-5 py-2">العودة للوحة التحكم</Link>
+            <Button type="submit" text={saving ? 'جاري النشر...' : 'نشر الوظيفة'} />
+            {!fromBrowse && <Link to="/dashboard" className="rounded-lg bg-slate-700 px-5 py-2">العودة للوحة التحكم</Link>}
           </div>
         </fieldset>
       </form>
+    </>
+  );
+
+  if (fromBrowse) {
+    return <PageLayout title="نشر وظيفة" backTo="/browse" backText="العودة لتصفح الوظائف">
+      <Button to="/applicants" text="إدارة المتقدمين" className="self-start bg-[#292839]! text-[#e3e0f7]!" />
+      {content}
+    </PageLayout>;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#070717] text-white">
+      <Header title="Post New Job" back activePage="post-job" />
+      {content}
       <Footer />
     </div>
   );

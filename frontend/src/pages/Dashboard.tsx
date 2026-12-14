@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import StatsCard from "../components/dashboard/StatsCard";
 import QuickActions from "../components/dashboard/QuickActions";
-import BottomNav from "../components/dashboard/BottomNav";
 
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
@@ -25,8 +24,8 @@ export default function Dashboard() {
   }
 
   return (
-    <div
-      className="min-h-screen bg-slate-950 text-white pb-24 p-4"
+    <main
+      className="mx-auto w-full max-w-3xl flex-1 p-4 text-white"
       dir="rtl"
     >
       <header className="mb-6">
@@ -51,7 +50,6 @@ export default function Dashboard() {
 
       <QuickActions />
 
-      <BottomNav activePage="dashboard" />
-    </div>
+    </main>
   );
 }
