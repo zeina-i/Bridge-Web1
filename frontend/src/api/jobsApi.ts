@@ -1,8 +1,12 @@
 import type { Job } from '../types';
+import { EMPLOYER_API_URL, JOBS_API_URL } from './api';
 
-export const API_URL = 'https://6b1d62cb7373e3cd83ed1ac6.mockapi.io';
+export const API_URL = EMPLOYER_API_URL;
 
 interface RawJob {
+  company?: string;
+  responsibilities?: string | string[];
+  benefits?: string | string[];
   id: string;
   specialty?: string;
   title?: string;
@@ -50,6 +54,7 @@ export function normalizeSkills(value: string | string[] | undefined): string[] 
 
 function normalizeJobRecord(job: RawJob): Job {
   return {
+    ...job,
     id: job.id,
     specialty: job.specialty ?? '',
     title: job.title ?? '',
@@ -65,7 +70,7 @@ function normalizeJobRecord(job: RawJob): Job {
 }
 
 export async function getJobs() {
-  const response = await fetch(API_URL + '/jobs');
+  const response = await fetch(JOBS_API_URL, { cache: 'no-store' });
   if (!response.ok) {
     throw new Error('حدث خطأ أثناء جلب الوظائف');
   }
@@ -93,7 +98,7 @@ export interface NewJobData {
 }
 
 export async function addJob(job: NewJobData) {
-  const response = await fetch(API_URL + '/jobs', {
+  const response = await fetch(JOBS_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'

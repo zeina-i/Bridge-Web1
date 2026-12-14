@@ -27,7 +27,7 @@ function ApplicantCard({ applicant, job, onUpdate }: ApplicantCardProps) {
       <div className="bg-slate-700 text-purple-300 w-full sm:w-72 shrink-0 px-5 py-4 rounded-xl flex items-center gap-4">
         <span className="text-4xl" aria-hidden="true">🎯</span>
         <div>
-          <p className="text-xl font-bold">نسبة التطابق {applicant.match}%</p>
+          {applicant.match != null && <p className="text-xl font-bold">نسبة التطابق {applicant.match}%</p>}
           <p className="text-sm text-gray-300 mt-3">تاريخ التقديم: {formatDate(applicant.appliedAt, true)}</p>
         </div>
       </div>
@@ -37,6 +37,9 @@ function ApplicantCard({ applicant, job, onUpdate }: ApplicantCardProps) {
       <div><dt className="inline text-gray-400">المؤهل العلمي: </dt><dd className="inline">{applicant.qualification || 'غير محدد'}</dd></div>
       {applicant.university && <div><dt className="inline text-gray-400">الجامعة: </dt><dd className="inline">{applicant.university}</dd></div>}
       {applicant.experience && <div><dt className="inline text-gray-400">الخبرة: </dt><dd className="inline">{applicant.experience}</dd></div>}
+      {applicant.email && <div><dt className="inline text-gray-400">البريد: </dt><dd className="inline break-all" dir="ltr">{applicant.email}</dd></div>}
+      {applicant.portfolio && /^https?:\/\//i.test(applicant.portfolio) && <div><dt className="inline text-gray-400">السيرة أو معرض الأعمال: </dt><dd className="inline"><a href={applicant.portfolio} target="_blank" rel="noreferrer" className="text-purple-300 underline">فتح الرابط</a></dd></div>}
+      {applicant.message && <div><dt className="text-gray-400">رسالة المتقدم:</dt><dd className="whitespace-pre-wrap break-words">{applicant.message}</dd></div>}
       <div><dt className="inline text-gray-400">الوظيفة المتقدم لها: </dt><dd className="inline">{job?.title || 'غير متاحة'}</dd></div>
       <div><dt className="text-gray-400">المهارات:</dt><dd><ul className="flex flex-wrap gap-2 mt-2">
         {skills}

@@ -1,7 +1,11 @@
 import type { Applicant, ApplicantStatus, StatusEvent } from '../types';
-import { API_URL, normalizeSkills } from './jobsApi';
+import { normalizeSkills } from './jobsApi';
+import { APPLICANTS_API_URL } from './api';
 
 interface RawApplicant {
+  email?: string;
+  portfolio?: string;
+  message?: string;
   id: string;
   jobId?: string;
   name?: string;
@@ -31,6 +35,7 @@ function normalizeApplicant(item: RawApplicant): Applicant {
   }
 
   return {
+    ...item,
     id: item.id,
     jobId: item.jobId ?? '',
     name: item.name ?? '',
@@ -39,7 +44,7 @@ function normalizeApplicant(item: RawApplicant): Applicant {
     university: item.university ?? '',
     experience: item.experience ?? '',
     skills: normalizeSkills(item.skills),
-    match: Number(item.match) || 0,
+    match: item.match == null || item.match === '' ? null : Number(item.match) || 0,
     status: status,
     interviewAt: item.interviewAt ?? null,
     appliedAt: item.appliedAt ?? '',
@@ -48,7 +53,7 @@ function normalizeApplicant(item: RawApplicant): Applicant {
 }
 
 export async function getApplicants() {
-  const response = await fetch(API_URL + '/applicants');
+  const response = await fetch(APPLICANTS_API_URL, { cache: 'no-store' });
   if (!response.ok) {
     throw new Error('حدث خطأ أثناء جلب المتقدمين');
   }
@@ -63,7 +68,7 @@ export async function getApplicants() {
 }
 
 export async function saveApplicant(applicant: Applicant) {
-  const response = await fetch(API_URL + '/applicants/' + applicant.id, {
+  const response = await fetch(APPLICANTS_API_URL + '/' + encodeURIComponent(applicant.id), {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json'
