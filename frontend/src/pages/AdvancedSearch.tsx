@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router";
 
 type FilterKey = "all" | "full_time" | "coop" | "remote" | "riyadh";
 
@@ -89,8 +90,10 @@ const filterChips: { key: FilterKey; label: string }[] = [
 ];
 
 function AdvancedSearch() {
-  const [searchQuery, setSearchQuery] = useState<string>("مطور واجهات");
-  const [appliedQuery, setAppliedQuery] = useState<string>("");
+  const [params] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const [searchQuery, setSearchQuery] = useState(query);
+  const [appliedQuery, setAppliedQuery] = useState(query);
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
@@ -132,30 +135,8 @@ function AdvancedSearch() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[#070717] text-white flex flex-col pb-20"
+      className="flex flex-1 flex-col bg-[#070717] pb-6 text-white"
     >
-      <header className="flex items-center justify-between px-4 py-3 bg-[#13172D] border-b border-[#1A1A34]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#1A1A34] border border-purple-300/30 flex items-center justify-center text-purple-300 font-bold text-sm">
-            ج
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-bold text-base text-white">جسر</span>
-              <span className="text-xs text-purple-300">Bridge</span>
-            </div>
-            <p className="text-[11px] text-gray-400">فرص العمل والتدريب</p>
-          </div>
-        </div>
-
-        <a
-          href="?page=login"
-          aria-label="حسابي"
-          className="w-9 h-9 rounded-full bg-purple-300 text-[#070717] font-bold flex items-center justify-center text-sm"
-        >
-          👤
-        </a>
-      </header>
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-5 space-y-5">
         <form
@@ -165,6 +146,7 @@ function AdvancedSearch() {
           <span className="pr-2.5 text-gray-400">🔍</span>
           <input
             type="text"
+            aria-label="ابحث عن وظيفة أو تخصص"
             value={searchQuery}
             onChange={handleSearchChange}
             placeholder="ابحث عن وظيفة أو تخصص..."
@@ -225,12 +207,12 @@ function AdvancedSearch() {
         {feedbackMessage && (
           <div className="bg-[#13172D] border border-cyan-400/40 rounded-xl px-4 py-2.5 text-xs text-cyan-400 flex items-center justify-between">
             <span>{feedbackMessage}</span>
-            <a
-              href="?page=jobdetails"
+            <Link
+              to="/browse"
               className="underline font-bold text-purple-300"
             >
-              فتح تفاصيل الفرصة ←
-            </a>
+              تصفح الوظائف ←
+            </Link>
           </div>
         )}
 
@@ -280,7 +262,7 @@ function AdvancedSearch() {
                   onClick={() =>
                     setFeedbackMessage(
                       job.actionLabel === "تقديم"
-                        ? `تم إرسال طلب التقديم المبدئي على: ${job.title}`
+                        ? `فرصة التقديم: ${job.title}`
                         : `عرض تفاصيل: ${job.title}`
                     )
                   }
@@ -318,38 +300,6 @@ function AdvancedSearch() {
         </div>
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 bg-[#13172D] border-t border-[#1A1A34] px-4 py-2">
-        <div className="max-w-2xl mx-auto grid grid-cols-4 text-center text-xs">
-          <a
-            href="?page=landing"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>🏠</span>
-            <span>الرئيسية</span>
-          </a>
-          <a
-            href="?page=category"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>❖</span>
-            <span>التصنيفات</span>
-          </a>
-          <a
-            href="?page=advanced-search"
-            className="flex flex-col items-center gap-1 text-purple-300 font-bold py-1"
-          >
-            <span>🔍</span>
-            <span>الوظائف</span>
-          </a>
-          <a
-            href="?page=login"
-            className="flex flex-col items-center gap-1 text-gray-400 hover:text-white py-1"
-          >
-            <span>👤</span>
-            <span>حسابي</span>
-          </a>
-        </div>
-      </nav>
     </div>
   );
 }

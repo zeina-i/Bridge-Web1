@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import BottomNav from "../components/dashboard/BottomNav";
 import { WORKERS_API_URL } from "../components/api";
+import type { Worker } from "../components/WorkerPortfolio";
 
 function EditProfile() {
-  const [worker, setWorker] = useState<any>(null);
+  const [worker, setWorker] = useState<Worker | null>(null);
 
   useEffect(() => {
     fetch(WORKERS_API_URL)
@@ -16,15 +16,15 @@ function EditProfile() {
 
   if (!worker) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main className="flex flex-1 items-center justify-center text-white">
         Loading...
-      </div>
+      </main>
     );
   }
 
   return (
-    <div
-      className="min-h-screen bg-slate-950 text-white p-4 pb-24"
+    <main
+      className="mx-auto w-full max-w-3xl flex-1 p-4 text-white"
       dir="rtl"
     >
       <header className="mb-6">
@@ -91,8 +91,7 @@ function EditProfile() {
         />
       </div>
 
-      <BottomNav activePage="editprofile" />
-    </div>
+    </main>
   );
 }
 

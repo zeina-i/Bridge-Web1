@@ -1,11 +1,10 @@
 import StatsCard from "../components/dashboard/StatsCard";
 import QuickActions from "../components/dashboard/QuickActions";
-import BottomNav from "../components/dashboard/BottomNav";
 
 export default function Dashboard() {
   return (
-    <div
-      className="min-h-screen bg-slate-950 text-white pb-24 p-4"
+    <main
+      className="mx-auto w-full max-w-3xl flex-1 p-4 text-white"
       dir="rtl"
     >
       <header className="mb-6">
@@ -30,7 +29,6 @@ export default function Dashboard() {
 
       <QuickActions />
 
-      <BottomNav activePage="dashboard" />
-    </div>
+    </main>
   );
 }

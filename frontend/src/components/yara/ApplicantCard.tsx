@@ -3,7 +3,7 @@ import ApplicantActions from "./ApplicantActions";
 import StatusBadge from "./StatusBadge";
 import type { Applicant, Job, UpdateProps } from '../../types';
 
-interface ApplicantCardProps extends UpdateProps {
+interface ApplicantCardProps extends Partial<UpdateProps> {
   applicant: Applicant;
   job?: Job;
 }
@@ -43,7 +43,7 @@ function ApplicantCard({ applicant, job, onUpdate }: ApplicantCardProps) {
       </ul></dd></div>
     </dl>
     {applicant.status === 'interview' && <p className="text-cyan-300 mt-4">موعد المقابلة: <time dateTime={applicant.interviewAt || undefined}>{formatDate(applicant.interviewAt, true)}</time></p>}
-    <ApplicantActions applicant={applicant} onUpdate={onUpdate}/>
+    {onUpdate && <ApplicantActions applicant={applicant} onUpdate={onUpdate}/>}
   </article>;
 }
 export default ApplicantCard;
