@@ -1,3 +1,6 @@
+import LandingPage from './pages/LandingPage'
+import CategorySelection from './pages/CategorySelection'
+import AdvancedSearch from './pages/AdvancedSearch'
 import { useEffect } from 'react'
 import {
   HashRouter,
@@ -19,6 +22,9 @@ import Portfolio from './pages/Portfolio'
 
 function HomePage() {
   const params = new URLSearchParams(window.location.search)
+  if (params.get('page') === 'landing') return <LandingPage />
+  if (params.get('page') === 'category') return <CategorySelection />
+  if (params.get('page') === 'advanced') return <AdvancedSearch />
 
   if (params.get('page') === 'dashboard') return <Dashboard />
   if (params.get('page') === 'contact')
