@@ -2,6 +2,9 @@ import { Link, NavLink } from 'react-router'
 import Icon from './Icon'
 
 function Navbar({ pageName }: { pageName?: string }) {
+  const user = sessionStorage.getItem('bridgeUser') || localStorage.getItem('bridgeUser')
+  const role = sessionStorage.getItem('bridgeRole') || localStorage.getItem('bridgeRole')
+  const accountPath = user ? (role === 'employer' ? '/dashboard' : '/account') : '/login'
   return (
     <header dir="rtl" className="sticky top-0 z-30 border-b border-[#353145] bg-[#141321]/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6">
@@ -10,7 +13,7 @@ function Navbar({ pageName }: { pageName?: string }) {
           <Icon name="bridge-mark" size={30} />
           جسر
         </Link>
-        <NavLink to="/account" className="flex min-h-11 items-center gap-1.5 justify-self-end rounded-xl border border-[#4a3b5e] bg-[#252034] px-2.5 text-sm font-semibold text-[#e6d3ff] hover:bg-[#382b4a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d7baff] aria-[current=page]:border-[#bd93f9] sm:px-3">
+        <NavLink to={accountPath} className="flex min-h-11 items-center gap-1.5 justify-self-end rounded-xl border border-[#4a3b5e] bg-[#252034] px-2.5 text-sm font-semibold text-[#e6d3ff] hover:bg-[#382b4a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d7baff] aria-[current=page]:border-[#bd93f9] sm:px-3">
           <Icon name="nav-account" size={18} />
           حسابي
         </NavLink>
