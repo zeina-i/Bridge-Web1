@@ -20,6 +20,10 @@ import CVBuilder from './pages/CVBuilder'
 import EditProfile from './pages/EditProfile'
 import Portfolio from './pages/Portfolio'
 import PostJob from './pages/PostJob'
+import LoginRegister from './pages/LoginRegister'
+import AICoach from './pages/AiCoach'
+import TargetCareer from './pages/TargetCareer'
+import SkillAnalysis from './pages/SkillAnalysis'
 import ApplicantsPage from './pages/ApplicantManagement'
 import CompanyDashboard from './components/yara/CompanyDashboard'
 import BottomNav from './components/BottomNav'
@@ -51,6 +55,11 @@ const legacyPages: Record<string, string> = {
   portfolio: '/account/portfolio',
   browse: '/browse',
   contact: '/contact',
+  login: '/login',
+  register: '/login',
+  aicoach: '/ai-coach',
+  targetcareer: '/career-goal',
+  skillanalysis: '/skill-analysis',
 }
 
 function HomePage() {
@@ -160,6 +169,10 @@ function AppRoutes() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginRegister />} />
+          <Route path="/ai-coach" element={<AICoach />} />
+          <Route path="/career-goal" element={<TargetCareer />} />
+          <Route path="/skill-analysis" element={<SkillAnalysis />} />
           <Route path="/categories" element={<CategorySelection />} />
           <Route path="/search" element={<AdvancedSearch key={search} />} />
           <Route path="/browse" element={<Browse />} />
