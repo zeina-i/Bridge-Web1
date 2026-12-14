@@ -1,4 +1,4 @@
-import { JobDraft, JobErrors } from '../types.js';
+import type { JobDraft, JobErrors } from '../types.js';
 import { toUpper } from './format.js';
 
 export const contractTypes = ['دوام كامل', 'دوام جزئي', 'تدريب تعاوني', 'عمل حر / عقود'];

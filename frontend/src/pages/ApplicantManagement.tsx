@@ -1,9 +1,9 @@
-import Header from "./Header";
-import Footer from "./Footer";
-import StatCards from "./StatCards";
-import ApplicantCard from "./ApplicantCard";
+import Header from "../components/yara/Header";
+import Footer from "../components/yara/Footer";
+import StatCards from "../components/yara/StatCards";
+import ApplicantCard from "../components/yara/ApplicantCard";
 import { formatDate, getStats, matchesSearch } from "../utils/format";
-import { Applicant, ApplicantFilters, Job, UpdateProps } from '../types';
+import type { Applicant, ApplicantFilters, Job, UpdateProps } from '../types';
 
 interface ApplicantManagementProps extends UpdateProps {
   jobs: Job[];

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { formatDate } from "../utils/format";
+import { formatDate } from "../../utils/format";
 import ApplicantActions from "./ApplicantActions";
 import StatusBadge from "./StatusBadge";
-import { Applicant, Job, Selection, UpdateProps } from '../types';
+import type { Applicant, Job, Selection, UpdateProps } from '../../types';
 
 interface ApplicantsProps extends UpdateProps {
   applicants: Applicant[];

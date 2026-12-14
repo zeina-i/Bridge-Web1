@@ -1,5 +1,5 @@
-import { FormEvent, useState } from 'react';
-import { Applicant, ApplicantStatus, UpdateProps } from '../types';
+import { type FormEvent, useState } from 'react';
+import type { Applicant, ApplicantStatus, UpdateProps } from '../../types';
 import FormField from './FormField';
 import Message from './Message';
 

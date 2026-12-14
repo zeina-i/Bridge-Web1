@@ -1,7 +1,7 @@
-import { formatDate } from "../utils/format";
+import { formatDate } from "../../utils/format";
 import ApplicantActions from "./ApplicantActions";
 import StatusBadge from "./StatusBadge";
-import { Applicant, Job, UpdateProps } from '../types';
+import type { Applicant, Job, UpdateProps } from '../../types';
 
 interface ApplicantCardProps extends UpdateProps {
   applicant: Applicant;

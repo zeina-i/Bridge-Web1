@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatDate } from '../../utils/format';
-import { Activity as ActivityData, Selection } from '../../types';
+import type { Activity as ActivityData, Selection } from '../../types';
 interface ActivityProps {
   activities: ActivityData[];
   onSelect: (selection: Selection) => void;
