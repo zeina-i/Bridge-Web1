@@ -12,7 +12,7 @@ function PostingAge({ createdAt }: { createdAt?: string }) {
   return <time dateTime={createdAt} className="inline-flex items-center gap-2 text-xs"><Icon name="history" size={16} />أُضيفت {age}</time>
 }
 
-export default function JobListingCard({ job }: { job: JobListing }) {
+function JobListingCard({ job }: { job: JobListing }) {
   const badge = job.status === 'active' ? 'متاحة' : job.status === 'closed' ? 'مغلقة' : job.status
 
   return <ListingCard
@@ -27,3 +27,5 @@ export default function JobListingCard({ job }: { job: JobListing }) {
     buttonText="تفاصيل الوظيفة" to={`/jobs/${encodeURIComponent(job.id)}`}
   />
 }
+
+export default JobListingCard
