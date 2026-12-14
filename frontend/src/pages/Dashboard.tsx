@@ -5,13 +5,19 @@ import QuickActions from "../components/dashboard/QuickActions";
 const PROFILE_API_URL =
   "https://6b1fc6501cafc5cf6f041fa1.mockapi.io/profile";
 
+type Profile = {
+  name: string;
+  projectsCount: number | string;
+  cvStatus: string;
+};
+
 export default function Dashboard() {
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetch(PROFILE_API_URL)
       .then((res) => res.json())
-      .then((data) => setProfile(data[0]))
+      .then((data: Profile[]) => setProfile(data[0] ?? null))
       .catch((err) => console.error(err));
   }, []);
 
