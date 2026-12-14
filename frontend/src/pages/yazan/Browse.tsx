@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import Button from '../../components/shared/Button'
 import Icon from '../../components/shared/Icon'
@@ -6,7 +6,8 @@ import JobListingCard from '../../components/yazan/JobListingCard'
 import ListingCard from '../../components/yazan/ListingCard'
 import PageLayout from '../../components/shared/PageLayout'
 import PostListing from '../../components/yazan/PostListing'
-import { getDataFromServer, getRecords, JOBS_API_URL, WORKERS_API_URL, type ApiList } from '../../api/api'
+import { getRecords, JOBS_API_URL, WORKERS_API_URL, type ApiList } from '../../api/api'
+import { useApiRequest } from '../../hooks/useApiData'
 import { normalizeJob, type JobListing, type Listing, type ListingTab } from '../../components/shared/listings'
 import { jobCategory } from '../../utils/jobCategories'
 import { categories } from '../../data/categories'
@@ -20,15 +21,14 @@ function Browse() {
   const [params, setParams] = useSearchParams()
   const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
   const isJob = activeTab === 'jobs'
-  const [listings, setListings] = useState<Partial<Record<ListingTab, JobListing[]>>>({})
+  const { data, loading, error, setData } = useApiRequest<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, true)
   const [showWorkerForm, setShowWorkerForm] = useState(false)
-  const [loadError, setLoadError] = useState<ListingTab | null>(null)
-  const items = listings[activeTab]
+  const items = getRecords(data)
   const category = categories.find(item => item.id === params.get('category'))
   const visibleItems = isJob && category ? items?.filter(item => jobCategory(item) === category.id) : items
 
   function addWorker(listing: Listing) {
-    setListings(previous => ({ ...previous, workers: [listing, ...(previous.workers ?? []).filter(item => item.id !== listing.id)] }))
+    setData(previous => [listing, ...getRecords(previous).filter(item => item.id !== listing.id)])
     setShowWorkerForm(false)
   }
 
@@ -36,27 +36,6 @@ function Browse() {
     setShowWorkerForm(false)
     setParams(tab === 'workers' ? { tab: 'workers' } : {})
   }
-
-  useEffect(() => {
-    let request: AbortController | undefined
-
-    async function loadListings() {
-      request?.abort()
-      const controller = new AbortController()
-      request = controller
-      const data = await getDataFromServer<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, controller.signal).catch(() => null)
-      if (controller.signal.aborted) return
-      setLoadError(data ? null : activeTab)
-      if (data) setListings(previous => ({ ...previous, [activeTab]: getRecords(data) }))
-    }
-
-    void loadListings()
-    window.addEventListener('focus', loadListings)
-    return () => {
-      request?.abort()
-      window.removeEventListener('focus', loadListings)
-    }
-  }, [activeTab, isJob])
 
   return (
     <PageLayout title="تصفح الوظائف">
@@ -72,9 +51,9 @@ function Browse() {
         <span>{category.title}</span>
         <Button to="/browse" text="عرض جميع الوظائف" />
       </div>}
-      {loadError === activeTab ? <p role="status" className="text-sm text-[#ffb4ab]">تعذّر تحميل القائمة. حاول مرة أخرى.</p>
-        : !items ? <p role="status" className="text-sm text-[#ccc3d3]">جاري تحميل القائمة...</p>
-        : !visibleItems?.length && <p role="status" className="text-sm text-[#ccc3d3]">{isJob ? 'لا توجد وظائف لعرضها هنا.' : 'لا توجد إعلانات مهنيين لعرضها.'}</p>}
+      {loading && <p role="status" className="text-sm text-[#ccc3d3]">جاري تحميل القائمة...</p>}
+      {error && <p role="status" className="text-sm text-[#ffb4ab]">تعذّر تحميل القائمة. حاول مرة أخرى.</p>}
+      {!loading && !error && !visibleItems.length && <p role="status" className="text-sm text-[#ccc3d3]">{isJob ? 'لا توجد وظائف لعرضها هنا.' : 'لا توجد إعلانات مهنيين لعرضها.'}</p>}
       {visibleItems?.map(item => isJob ? <JobListingCard key={item.id} job={normalizeJob(item)} /> : (
         <ListingCard key={item.id} title={item.name ?? ''} subtitle={item.role ?? ''} badge={item.availability ?? ''}
           icon="worker" subtitleIcon="briefcase" buttonText="عرض الملف" to={`/workers/${encodeURIComponent(item.id)}`}

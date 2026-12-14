@@ -3,18 +3,18 @@ import JobApplicationForm from '../../components/yazan/JobApplicationForm'
 import PageLayout from '../../components/shared/PageLayout'
 import { JOBS_API_URL } from '../../api/api'
 import { normalizeJob, textList, type JobListing } from '../../components/shared/listings'
-import { useApiData } from '../../hooks/useApiData'
+import { useApiRequest } from '../../hooks/useApiData'
 
 function JobDetails({ jobId }: { jobId: string }) {
-  const job = useApiData<JobListing>(`${JOBS_API_URL}/${encodeURIComponent(jobId)}`)
+  const { data: job, loading, error } = useApiRequest<JobListing>(`${JOBS_API_URL}/${encodeURIComponent(jobId)}`)
   return (
     <PageLayout title="تفاصيل الوظيفة" backTo="/browse" backText="الرجوع للوظائف">
-      {job
-        ? <>
+      {loading && <p role="status">جاري تحميل الوظيفة...</p>}
+      {error && <p role="status" className="text-[#ffb4ab]">تعذّر تحميل الوظيفة. تأكد من الرابط وحاول مرة أخرى.</p>}
+      {job && <>
           <JobContent job={normalizeJob(job)} />
           {job.status === 'closed' ? <p className="rounded-lg bg-[#1e1e2e] p-4 text-sm">التقديم مغلق لهذه الوظيفة.</p> : <JobApplicationForm jobId={jobId} />}
-        </>
-        : <p role="status">{job === undefined ? 'جاري تحميل الوظيفة...' : 'لا توجد وظيفة لعرضها.'}</p>}
+        </>}
     </PageLayout>
   )
 }

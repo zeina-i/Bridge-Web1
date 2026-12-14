@@ -5,11 +5,11 @@ import ContactForm from '../../components/yazan/ContactForm'
 import Icon from '../../components/shared/Icon'
 import PageLayout from '../../components/shared/PageLayout'
 import { CONTACT_INFO_API_URL, getRecords, type ApiList } from '../../api/api'
-import { useApiData } from '../../hooks/useApiData'
+import { useApiRequest } from '../../hooks/useApiData'
 
 function Contact() {
   const [openQuestion, setOpenQuestion] = useState<number | null>(null)
-  const data = useApiData<ApiList<ContactInfo>>(CONTACT_INFO_API_URL)
+  const { data, loading, error } = useApiRequest<ApiList<ContactInfo>>(CONTACT_INFO_API_URL)
   const info = data === undefined ? undefined : getRecords(data)[0] ?? null
   const questions = Array.isArray(info?.faqs) ? info.faqs : []
 
@@ -25,7 +25,9 @@ function Contact() {
         <p className="mt-3 text-xs text-[#75d4e8]">نستقبل أسئلتك واقتراحاتك لتطوير تجربتك مع جسر</p>
       </section>
 
-      <ContactChannels info={info} />
+      {loading && <p role="status">جاري تحميل معلومات التواصل...</p>}
+      {error && <p role="status" className="text-[#ffb4ab]">تعذّر تحميل معلومات التواصل. حاول مرة أخرى.</p>}
+      {!loading && !error && <ContactChannels info={info} />}
       <ContactForm />
 
       {questions.length > 0 && (
