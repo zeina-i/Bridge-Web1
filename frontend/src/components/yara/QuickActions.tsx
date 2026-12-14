@@ -9,7 +9,7 @@ function QuickActions() {
 
       <div className="grid grid-cols-2 gap-4 mt-5">
 
-        <a href="#company" className="bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
+        <button type="button" onClick={() => document.getElementById('company')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="cursor-pointer bg-slate-800 p-4 rounded-xl text-right hover:ring-1 hover:ring-purple-400">
           <span className="bg-purple-500 text-white p-2 rounded-lg">
             📁
           </span>
@@ -21,7 +21,7 @@ function QuickActions() {
           <p className="text-gray-300 text-sm mt-2">
             البيانات والمعلومات
           </p>
-        </a>
+        </button>
 
         <div className="bg-slate-800 p-4 rounded-xl">
           <span className="bg-purple-500 text-white p-2 rounded-lg">

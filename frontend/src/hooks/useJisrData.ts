@@ -33,15 +33,13 @@ export function useJobs() {
       skills: skills,
       experience: '',
       status: 'active',
-      createdAt: null
+      createdAt: new Date().toISOString()
     };
 
     try {
       setError('');
       const savedJob = await addJob(newJob);
-      const nextJobs = [...jobs];
-      nextJobs[nextJobs.length] = savedJob;
-      setJobs(nextJobs);
+      setJobs(previous => [...previous, savedJob]);
       return savedJob;
     } catch (error) {
       console.log('Error:', error);
@@ -63,7 +61,9 @@ export function useJobs() {
       }
     }
 
-    loadJobs();
+    void loadJobs();
+    window.addEventListener('focus', loadJobs);
+    return () => window.removeEventListener('focus', loadJobs);
   }, []);
 
   return { jobs, loading, error, publishJob };
@@ -140,7 +140,13 @@ export function useApplicants() {
       }
     }
 
-    loadApplicants();
+    void loadApplicants();
+    window.addEventListener('focus', loadApplicants);
+    window.addEventListener('applications-updated', loadApplicants);
+    return () => {
+      window.removeEventListener('focus', loadApplicants);
+      window.removeEventListener('applications-updated', loadApplicants);
+    };
   }, []);
 
   return { applicants, loading, error, changeStatus };

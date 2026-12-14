@@ -20,7 +20,7 @@ function Applicants({ applicants, jobs, onSelect, onUpdate }: ApplicantsProps) {
           <div>
             <p className="text-gray-300">{applicant.name}</p>
             <h3 className="text-lg font-bold mt-2">{applicantJob ? applicantJob.title : 'وظيفة غير متاحة'}</h3>
-            <p className="text-gray-400 text-sm mt-2"><span className="text-purple-400">⚡</span> ملاءمة المهارات {applicant.match}%</p>
+            {applicant.match != null && <p className="text-gray-400 text-sm mt-2"><span className="text-purple-400">⚡</span> ملاءمة المهارات {applicant.match}%</p>}
             <div className="mt-2"><StatusBadge status={applicant.status}/></div>
           </div>
           <div className="min-w-0">

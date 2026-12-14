@@ -1,6 +1,6 @@
-import LandingPage from './pages/LandingPage'
-import CategorySelection from './pages/CategorySelection'
-import AdvancedSearch from './pages/AdvancedSearch'
+import LandingPage from './pages/zeina/LandingPage'
+import CategorySelection from './pages/zeina/CategorySelection'
+import AdvancedSearch from './pages/zeina/AdvancedSearch'
 import { useEffect, useState } from 'react'
 import {
   HashRouter,
@@ -11,25 +11,24 @@ import {
   useParams,
 } from 'react-router-dom'
 
-import JobDetails from './pages/JobDetails'
-import Browse from './pages/Browse'
-import WorkerProfile from './pages/WorkerProfile'
-import Contact from './pages/Contact'
-import Dashboard from './pages/Dashboard'
-import CVBuilder from './pages/CVBuilder'
-import EditProfile from './pages/EditProfile'
-import Portfolio from './pages/Portfolio'
-import PostJob from './pages/PostJob'
-import LoginRegister from './pages/LoginRegister'
-import AICoach from './pages/AiCoach'
-import TargetCareer from './pages/TargetCareer'
-import SkillAnalysis from './pages/SkillAnalysis'
-import ApplicantsPage from './pages/ApplicantManagement'
-import CompanyDashboard from './components/yara/CompanyDashboard'
-import BottomNav from './components/BottomNav'
-import Footer from './components/Footer'
-import Navbar from './components/Navbar'
-import { JOBS_API_URL, postListing } from './components/api'
+import JobDetails from './pages/yazan/JobDetails'
+import Browse from './pages/yazan/Browse'
+import WorkerProfile from './pages/yazan/WorkerProfile'
+import Contact from './pages/yazan/Contact'
+import Dashboard from './pages/masa/Dashboard'
+import CVBuilder from './pages/masa/CVBuilder'
+import EditProfile from './pages/masa/EditProfile'
+import Portfolio from './pages/masa/Portfolio'
+import PostJob from './pages/yara/PostJob'
+import LoginRegister from './pages/zeina/LoginRegister'
+import AICoach from './pages/moataz/AiCoach'
+import TargetCareer from './pages/moataz/TargetCareer'
+import SkillAnalysis from './pages/moataz/SkillAnalysis'
+import ApplicantsPage from './pages/yara/ApplicantManagement'
+import CompanyDashboard from './pages/yara/CompanyDashboard'
+import BottomNav from './components/shared/BottomNav'
+import Footer from './components/shared/Footer'
+import Navbar from './components/shared/Navbar'
 import { useJobs, useApplicants } from './hooks/useJisrData'
 import { getStats } from './utils/format'
 import { makeActivities } from './utils/activities'
@@ -135,19 +134,10 @@ function AppRoutes() {
 
   async function handlePublish(
     job: JobDraft,
-    onSuccess: (savedJob: Job, browseJobId?: string) => void
+    onSuccess: (savedJob: Job) => void
   ) {
     const newJob = await jobsData.publishJob(job)
-    const browseSaved: { id?: string } | null = await postListing(JOBS_API_URL, {
-      ...job,
-      salary: newJob.salary,
-      arrangement: newJob.contractType,
-      pay: newJob.salary,
-      note: newJob.description,
-      status: 'active',
-      createdAt: new Date().toISOString(),
-    }).catch(() => null)
-    onSuccess(newJob, browseSaved?.id)
+    onSuccess(newJob)
   }
 
   async function handleUpdate(applicantId: string, changes: ApplicantChange) {
