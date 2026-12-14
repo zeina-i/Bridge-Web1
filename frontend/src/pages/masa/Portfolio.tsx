@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+<<<<<<< HEAD:frontend/src/pages/Portfolio.tsx
+import PortfolioStats from "../components/portfolio/PortfolioStats";
+import ProjectCard, { type PortfolioProject } from "../components/portfolio/ProjectCard";
+import ContactCard from "../components/portfolio/ContactCard";
+import ProfileNav from "../components/dashboard/ProfileNav";
+=======
 import PortfolioStats from "../../components/masa/portfolio/PortfolioStats";
 import ProjectCard from "../../components/masa/portfolio/ProjectCard";
 import ContactCard from "../../components/masa/portfolio/ContactCard";
 import ProfileNav from "../../components/masa/dashboard/ProfileNav";
+>>>>>>> origin/main:frontend/src/pages/masa/Portfolio.tsx
 
 import { getCurrentProfile } from '../../api/profileApi';
-
-interface PortfolioProject {
-  id?: string | number;
-  title: string;
-  category: string;
-}
 
 interface ProfileResponseItem {
   projects?: PortfolioProject[];
@@ -19,6 +20,9 @@ interface ProfileResponseItem {
 function Portfolio() {
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(
+    null
+  );
 
   useEffect(() => {
     getCurrentProfile<ProfileResponseItem>()
@@ -35,42 +39,93 @@ function Portfolio() {
 
   return (
     <main
-      className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 text-white"
+      className="mx-auto w-full max-w-3xl flex-1 space-y-6 p-4 pb-24 text-white"
       dir="rtl"
     >
-      <h1 className="text-2xl font-bold mb-2">
-        معرض الأعمال
-      </h1>
+      <header>
+        <h1 className="mb-2 text-2xl font-bold">معرض الأعمال</h1>
 
-      <p className="mt-2 mb-6 text-sm text-[#ccc3d3]">
-        المشاريع والإنجازات المهنية.
-      </p>
+        <p className="text-sm text-[#ccc3d3]">المشاريع والإنجازات المهنية.</p>
+      </header>
 
-      <PortfolioStats />
+      <ProfileNav />
+
+      <PortfolioStats projectsCount={projects.length} />
 
       <div className="space-y-4">
         {loading ? (
-          <p className="text-sm text-slate-400">
-            جاري تحميل المشاريع...
-          </p>
+          <p className="text-sm text-slate-400">جاري تحميل المشاريع...</p>
         ) : projects.length > 0 ? (
           projects.map((project, index) => (
             <ProjectCard
               key={project.id ?? index}
-              title={project.title}
-              category={project.category}
+              project={project}
+              onPreview={(item) => setSelectedProject(item)}
             />
           ))
         ) : (
-          <p className="text-sm text-slate-400">
-            لا توجد مشاريع لعرضها حالياً.
-          </p>
+          <p className="text-sm text-slate-400">لا توجد مشاريع لعرضها حالياً.</p>
         )}
       </div>
 
       <ContactCard />
 
-      <ProfileNav />
+      {selectedProject && (
+        <div
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 text-white shadow-xl"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-xs text-cyan-400">معاينة المشروع</span>
+                <h2 className="mt-1 text-xl font-bold">{selectedProject.title}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+              >
+                إغلاق
+              </button>
+            </div>
+
+            {selectedProject.techStack && (
+              <p className="mt-3 text-xs font-medium text-cyan-300">
+                التقنيات: {selectedProject.techStack}
+              </p>
+            )}
+
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              {selectedProject.description ||
+                "معاينة تفصيلية للمشروع المضاف في معرض الأعمال."}
+            </p>
+
+            <div className="mt-5 flex justify-end gap-2">
+              {selectedProject.previewUrl && (
+                <a
+                  href={selectedProject.previewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                >
+                  زيارة الرابط المباشر
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-400"
+              >
+                تم
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
