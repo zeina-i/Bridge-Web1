@@ -131,7 +131,7 @@ export default function Dashboard() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
           <p className="text-xs text-slate-400">الشهادات المسجلة</p>
           <p className="mt-2 text-2xl font-bold text-purple-300">
-            {Array.isArray(profile?.certificates) ? profile.certificates.length : 4}
+            {Array.isArray(profile?.certificates) ? profile.certificates.length : 0}
           </p>
           <p className="mt-1 text-xs text-slate-400">أكاديمية ومهنية</p>
         </div>

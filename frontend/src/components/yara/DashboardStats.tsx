@@ -16,9 +16,9 @@ function DashboardStats({ activeJobs, totalApplicants, underReview, interviews }
   return (
     <section aria-label="ملخص الإحصائيات" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {stats.map(({ label, count }) => (
-        <div key={label} className="rounded-xl border border-slate-700/60 bg-slate-800 px-4 py-3">
-          <p className="text-xs text-slate-300 sm:text-sm">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-white">{count}</p>
+        <div key={label} className="rounded-xl border border-slate-700/60 bg-slate-800 px-5 py-4">
+          <p className="text-sm text-slate-300">{label}</p>
+          <p className="mt-2 text-3xl font-bold text-white">{count}</p>
         </div>
       ))}
     </section>

@@ -8,12 +8,15 @@ import { getCurrentProfile } from '../../api/profileApi';
 
 interface ProfileResponseItem {
   projects?: PortfolioProject[];
+  linkedin?: string;
+  github?: string;
 }
 
 function Portfolio() {
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState(false);
+  const [links, setLinks] = useState<{ linkedin?: string; github?: string }>({});
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(
     null
   );
@@ -22,6 +25,7 @@ function Portfolio() {
     getCurrentProfile<ProfileResponseItem>()
       .then((data) => {
         setProjects(Array.isArray(data.projects) ? data.projects : []);
+        setLinks({ linkedin: data.linkedin, github: data.github });
       })
       .catch(() => {
         setLoadError(true);
@@ -64,7 +68,7 @@ function Portfolio() {
         )}
       </div>
 
-      <ContactCard />
+      <ContactCard linkedinUrl={links.linkedin} githubUrl={links.github} />
 
       {selectedProject && (
         <div

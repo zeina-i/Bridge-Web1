@@ -15,6 +15,7 @@ function EditProfile() {
   const [city, setCity] = useState("");
   const [bio, setBio] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
@@ -28,7 +29,7 @@ function EditProfile() {
           setBio(current.bio ?? "");
         }
       })
-      .catch((err: unknown) => console.error(err));
+      .catch(() => setLoadError(true));
   }, []);
 
   const handleSave = async (e: FormEvent) => {
@@ -73,7 +74,7 @@ function EditProfile() {
   if (!worker) {
     return (
       <main className="flex flex-1 items-center justify-center text-white">
-        Loading...
+        {loadError ? 'تعذّر تحميل الملف الشخصي. حدّث الصفحة للمحاولة مرة أخرى.' : 'جاري تحميل الملف الشخصي...'}
       </main>
     );
   }

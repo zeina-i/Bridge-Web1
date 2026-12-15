@@ -28,12 +28,13 @@ function CompanyDashboard(props: CompanyDashboardProps) {
 
   return (
     <div className="flex flex-1 flex-col bg-[#111829] text-white">
-      <main className="mx-auto w-full max-w-5xl space-y-4 px-4 py-5">
-        <header className="rounded-2xl border border-slate-700/60 bg-slate-800 p-4 sm:p-5">
+      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-7 sm:px-6">
+        <header className="rounded-2xl border border-slate-700/60 bg-slate-800 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl font-bold sm:text-2xl">لوحة تحكم الشركة</h1>
-              <p className="mt-2 text-sm text-slate-300">{companyName}</p>
+              <h1 className="text-2xl font-bold sm:text-3xl">لوحة تحكم الشركة</h1>
+              <p className="mt-2 text-base text-slate-300">{companyName}</p>
+              <Link to="/contact" className="mt-3 inline-block text-sm text-[#d7baff] hover:underline">تواصل مع دعم جسر</Link>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button to="/post-job" text="نشر وظيفة" className="bg-purple-600! text-white!" />
@@ -52,12 +53,7 @@ function CompanyDashboard(props: CompanyDashboardProps) {
             {hasActivities && <Activity activities={props.activities} onSelect={props.onSelect} />}
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
-          {!hasUpdates && !props.loading && !props.error && (
-            <p className="text-[#ccc3d3]">ستظهر الطلبات والنشاطات هنا بعد نشر وظيفة.</p>
-          )}
-          <Link to="/contact" className="text-[#d7baff] hover:underline">تواصل مع دعم جسر</Link>
-        </div>
+        {!hasUpdates && !props.loading && !props.error && <p className="rounded-xl bg-slate-800 p-5 text-sm text-[#ccc3d3]">ستظهر الطلبات والنشاطات هنا بعد نشر وظيفة.</p>}
       </main>
     </div>
   );
