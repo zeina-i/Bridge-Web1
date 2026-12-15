@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import type { Applicant, ApplicantStatus, UpdateProps } from '../../types';
 import FormField from './FormField';
 import Message from './Message';
@@ -26,7 +27,8 @@ function ApplicantActions({ applicant, onUpdate, compact = false }: ApplicantAct
       await onUpdate(applicant.id, { status, interviewAt });
       setMessage('تم تحديث حالة المتقدم بنجاح.');
       setScheduling(false);
-    } catch (err) {
+    } catch (error) {
+      console.log('Error:', error);
       setSaveError('تعذر تحديث حالة المتقدم. تأكد من الاتصال وحاول مرة أخرى.');
     } finally {
       setSaving(false);
