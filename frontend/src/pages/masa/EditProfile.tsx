@@ -8,6 +8,9 @@ interface EditableWorker extends Worker {
   id?: string | number;
 }
 
+const fieldBoxClass = 'mb-4 rounded-xl bg-slate-900 p-4';
+const fieldInputClass = 'w-full rounded-lg bg-slate-800 p-3';
+
 function EditProfile() {
   const [worker, setWorker] = useState<EditableWorker | null>(null);
   const [name, setName] = useState("");
@@ -97,42 +100,42 @@ function EditProfile() {
       <ProfileNav />
 
       <form onSubmit={handleSave}>
-        <div className="bg-slate-900 rounded-xl p-4 mb-4">
+        <div className={fieldBoxClass}>
           <label className="block mb-2">الاسم الكامل</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-slate-800 p-3 rounded-lg"
+            className={fieldInputClass}
           />
         </div>
 
-        <div className="bg-slate-900 rounded-xl p-4 mb-4">
+        <div className={fieldBoxClass}>
           <label className="block mb-2">المسمى الوظيفي</label>
           <input
             type="text"
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full bg-slate-800 p-3 rounded-lg"
+            className={fieldInputClass}
           />
         </div>
 
-        <div className="bg-slate-900 rounded-xl p-4 mb-4">
+        <div className={fieldBoxClass}>
           <label className="block mb-2">المدينة</label>
           <input
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full bg-slate-800 p-3 rounded-lg"
+            className={fieldInputClass}
           />
         </div>
 
-        <div className="bg-slate-900 rounded-xl p-4 mb-6">
+        <div className="mb-6 rounded-xl bg-slate-900 p-4">
           <label className="block mb-2">نبذة شخصية</label>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="w-full bg-slate-800 p-3 rounded-lg"
+            className={fieldInputClass}
             rows={4}
           />
         </div>

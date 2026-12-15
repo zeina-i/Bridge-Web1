@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { JOBS_API_URL, getRecords, type ApiList } from '../../api/api';
+import Icon from '../../components/shared/Icon';
 import { normalizeJob, type JobListing } from '../../components/shared/listings';
 import { useApiData } from '../../hooks/useApiData';
 
@@ -44,12 +45,12 @@ function AdvancedSearch() {
       className="flex flex-1 flex-col bg-[#070717] pb-6 text-white"
     >
 
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-5 space-y-5">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 pt-5 sm:px-6">
         <form
           onSubmit={handleSearchSubmit}
           className="flex items-center gap-2 bg-[#13172D] border border-[#1A1A34] rounded-2xl p-1.5"
         >
-          <span className="pr-2.5 text-gray-400">🔍</span>
+          <Icon name="nav-search" size={20} className="mr-2" />
           <input
             type="text"
             aria-label="ابحث عن وظيفة أو تخصص"
@@ -101,8 +102,8 @@ function AdvancedSearch() {
               </div>
               {job.note && <p className="text-xs leading-relaxed text-gray-300 sm:text-sm">{job.note}</p>}
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-                {job.location && <span className="text-cyan-400">📍 {job.location}</span>}
-                {job.pay && <span className="text-pink-300">💵 {job.pay}</span>}
+                {job.location && <span className="inline-flex items-center gap-1 text-cyan-400"><Icon name="location" size={16} />{job.location}</span>}
+                {job.pay && <span className="inline-flex items-center gap-1 text-pink-300"><Icon name="payment" size={16} />{job.pay}</span>}
               </div>
               <div className="flex items-center justify-between border-t border-[#1A1A34] pt-2">
                 <span className="text-[11px] text-gray-400">{job.createdAt ? new Date(job.createdAt).toLocaleDateString('ar') : ''}</span>

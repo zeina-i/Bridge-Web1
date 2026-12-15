@@ -44,6 +44,7 @@ function ApplicantManagement({ jobs, applicants, onUpdate, filters, onFiltersCha
   }
 
   const fieldClass = 'w-full rounded-lg bg-slate-900 px-3 py-2 text-white outline-offset-2 focus-visible:outline-cyan-300';
+  const badgeClass = 'rounded-lg bg-slate-700 px-4 py-2';
 
   return (
     <PageLayout title="إدارة المتقدمين" backTo="/post-job" backText="العودة لنشر وظيفة">
@@ -56,9 +57,9 @@ function ApplicantManagement({ jobs, applicants, onUpdate, filters, onFiltersCha
       {selectedJob && <section className="rounded-xl bg-slate-800 p-4">
           <h2 className="text-lg font-bold text-white mt-3">{selectedJob.title}</h2>
           <div className="flex flex-wrap gap-3 mt-4 text-sm">
-            <span className="bg-slate-700 text-cyan-300 px-4 py-2 rounded-lg">💼 {selectedJob.contractType}</span>
-            {selectedJob.experience && <span className="bg-slate-700 text-purple-300 px-4 py-2 rounded-lg">الخبرة: {selectedJob.experience}</span>}
-            <span className="bg-slate-700 text-gray-300 px-4 py-2 rounded-lg">📅 تاريخ النشر: {formatDate(selectedJob.createdAt)}</span>
+            <span className={`${badgeClass} text-cyan-300`}>💼 {selectedJob.contractType}</span>
+            {selectedJob.experience && <span className={`${badgeClass} text-purple-300`}>الخبرة: {selectedJob.experience}</span>}
+            <span className={`${badgeClass} text-gray-300`}>📅 تاريخ النشر: {formatDate(selectedJob.createdAt)}</span>
           </div>
           <p className="mt-3 text-gray-300">{selectedJob.location} · الراتب: {selectedJob.salary}</p>
           <p className="mt-3 text-gray-300 whitespace-pre-wrap">{selectedJob.description}</p>

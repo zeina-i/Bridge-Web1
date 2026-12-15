@@ -12,6 +12,9 @@ interface StoredUser {
 }
 
 const USERS_STORAGE_KEY = 'bridgeUsers'
+const tabClass = 'py-2.5 rounded-lg text-sm font-semibold transition'
+const roleClass = 'py-3 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition'
+const inputClass = 'w-full rounded-xl border border-zinc-700 bg-[#12101c] py-2.5 text-sm text-white placeholder-zinc-500 focus:border-purple-400 focus:outline-none'
 
 const INITIAL_DEMO_USERS: StoredUser[] = [
   {
@@ -185,7 +188,7 @@ export default function LoginRegister() {
               setMode('login')
               clearMessages()
             }}
-            className={`py-2.5 rounded-lg text-sm font-semibold transition ${
+            className={`${tabClass} ${
               mode === 'login' ? 'bg-[#d8b4fe] text-[#12101c]' : 'text-zinc-300 hover:text-white'
             }`}
           >
@@ -197,7 +200,7 @@ export default function LoginRegister() {
               setMode('register')
               clearMessages()
             }}
-            className={`py-2.5 rounded-lg text-sm font-semibold transition ${
+            className={`${tabClass} ${
               mode === 'register' ? 'bg-[#d8b4fe] text-[#12101c]' : 'text-zinc-300 hover:text-white'
             }`}
           >
@@ -212,7 +215,7 @@ export default function LoginRegister() {
               <button
                 type="button"
                 onClick={() => setRole('student')}
-                className={`py-3 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition ${
+                className={`${roleClass} ${
                   role === 'student'
                     ? 'border-purple-300 bg-[#1e1b2e] text-white'
                     : 'border-zinc-800 bg-[#181624] text-zinc-400'
@@ -224,7 +227,7 @@ export default function LoginRegister() {
               <button
                 type="button"
                 onClick={() => setRole('employer')}
-                className={`py-3 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition ${
+                className={`${roleClass} ${
                   role === 'employer'
                     ? 'border-purple-300 bg-[#1e1b2e] text-white'
                     : 'border-zinc-800 bg-[#181624] text-zinc-400'
@@ -251,7 +254,7 @@ export default function LoginRegister() {
                 value={fullName}
                 onChange={handleFullNameChange}
                 placeholder={role === 'student' ? 'أدخل اسمك الكامل' : 'أدخل اسم المنشأة'}
-                className="w-full rounded-xl border border-zinc-700 bg-[#12101c] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-purple-400 focus:outline-none"
+                className={`${inputClass} px-3.5`}
               />
             </div>
           )}
@@ -268,7 +271,7 @@ export default function LoginRegister() {
                 onChange={handleIdentifierChange}
                 placeholder="name@example.com"
                 dir="ltr"
-                className="w-full rounded-xl border border-zinc-700 bg-[#12101c] pr-10 pl-3.5 py-2.5 text-left text-sm text-white placeholder-zinc-500 focus:border-purple-400 focus:outline-none"
+                className={`${inputClass} pr-10 pl-3.5 text-left`}
               />
             </div>
           </div>
@@ -283,7 +286,7 @@ export default function LoginRegister() {
                 onChange={handlePasswordChange}
                 placeholder="••••••••"
                 dir="ltr"
-                className="w-full rounded-xl border border-zinc-700 bg-[#12101c] pr-10 pl-10 py-2.5 text-left text-sm text-white placeholder-zinc-500 focus:border-purple-400 focus:outline-none"
+                className={`${inputClass} pr-10 pl-10 text-left`}
               />
               <button
                 type="button"
