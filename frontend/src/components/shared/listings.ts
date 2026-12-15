@@ -29,6 +29,12 @@ export type JobListing = Listing & {
   benefits?: string | string[]
 }
 
+export function jobStatusLabel(status?: string) {
+  if (status === 'active') return 'متاحة'
+  if (status === 'closed') return 'مغلقة'
+  return status ?? ''
+}
+
 export function normalizeJob(job: JobListing): JobListing {
   return {
     ...job,

@@ -17,6 +17,7 @@ const fields = [
   ['experience', 'الخبرة السابقة'],
   ['skills', 'المهارات'],
 ]
+const inputClass = 'mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]'
 
 function PostListing({ onClose, onCreated }: PostListingProps) {
   const [data, setData] = useState<Record<string, string>>({})
@@ -53,28 +54,28 @@ function PostListing({ onClose, onCreated }: PostListingProps) {
       </div>
       <label className="block text-sm text-[#ccc3d3]">
         الاسم
-        <input name="name" value={data.name ?? ''} onChange={(event) => setData({ ...data, name: event.target.value })} required className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+        <input name="name" value={data.name ?? ''} onChange={(event) => setData({ ...data, name: event.target.value })} required className={inputClass} />
       </label>
       {fields.map(([name, label]) => (
         <label key={name} className="mt-3 block text-sm text-[#ccc3d3]">
           {label}
-          <input name={name} value={data[name] ?? ''} onChange={(event) => setData({ ...data, [name]: event.target.value })} required className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+          <input name={name} value={data[name] ?? ''} onChange={(event) => setData({ ...data, [name]: event.target.value })} required className={inputClass} />
         </label>
       ))}
       <fieldset className="mt-3 grid gap-3 sm:grid-cols-2">
         <legend className="text-sm text-[#ccc3d3]">أضف وسيلة تواصل واحدة على الأقل. ستظهر وسائل التواصل في ملفك.</legend>
         <label className="text-sm text-[#ccc3d3]">
           البريد الإلكتروني
-          <input name="email" type="email" autoComplete="email" value={data.email ?? ''} onChange={event => setData({ ...data, email: event.target.value })} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+          <input name="email" type="email" autoComplete="email" value={data.email ?? ''} onChange={event => setData({ ...data, email: event.target.value })} className={inputClass} />
         </label>
         <label className="text-sm text-[#ccc3d3]">
           رقم الهاتف
-          <input name="phone" type="tel" autoComplete="tel" dir="ltr" value={data.phone ?? ''} onChange={event => setData({ ...data, phone: event.target.value })} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+          <input name="phone" type="tel" autoComplete="tel" dir="ltr" value={data.phone ?? ''} onChange={event => setData({ ...data, phone: event.target.value })} className={inputClass} />
         </label>
       </fieldset>
       <label className="mt-3 block text-sm text-[#ccc3d3]">
         نبذة عنك
-        <textarea name="bio" value={data.bio ?? ''} onChange={(event) => setData({ ...data, bio: event.target.value })} rows={3} className="mt-2 w-full rounded bg-[#121221] p-2 text-[#e3e0f7]" />
+        <textarea name="bio" value={data.bio ?? ''} onChange={(event) => setData({ ...data, bio: event.target.value })} rows={3} className={inputClass} />
       </label>
       <fieldset disabled={saving} className="mt-3">
         <Button type="submit" text={saving ? 'جاري النشر...' : 'نشر الإعلان'} />
