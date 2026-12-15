@@ -14,8 +14,8 @@ function Applicants({ applicants, jobs, onSelect, onUpdate }: ApplicantsProps) {
   const cards = [];
   for (let index = 0; index < applicants.length && index < 3; index++) {
     const applicant = applicants[index];
-    const applicantJob = jobs.filter(job => job.id === applicant.jobId)[0];
-    cards[cards.length] = <div key={applicant.id} className="bg-slate-800 p-3 rounded-xl mt-3">
+    const applicantJob = jobs.find(job => job.id === applicant.jobId);
+    cards[cards.length] = <div key={applicant.id} className="rounded-xl bg-slate-900 p-3">
         <div className="flex flex-wrap justify-between items-start gap-4">
           <div>
             <p className="text-gray-300">{applicant.name}</p>
@@ -37,14 +37,11 @@ function Applicants({ applicants, jobs, onSelect, onUpdate }: ApplicantsProps) {
       </div>;
   }
   if (cards.length === 0) {
-    cards[cards.length] = <p key="empty" className="text-gray-400 mt-3">لا توجد طلبات حتى الآن.</p>;
+    cards[cards.length] = <p key="empty" className="rounded-xl bg-[#141320] px-3 py-4 text-sm text-[#ccc3d3]">لا توجد طلبات حتى الآن.</p>;
   }
   return (
-    <section className="max-w-4xl mt-5" aria-labelledby="latest-applicants-title">
-      <div className="flex justify-between items-center gap-3 mb-4">
-        <h2 id="latest-applicants-title" className="text-lg font-bold">أحدث طلبات التقديم</h2>
-        <Link to="/applicants" onClick={() => onSelect({})} className="text-purple-400 hover:text-purple-300 text-sm">عرض كل الطلبات</Link>
-      </div>
+    <section className="min-w-0 space-y-3 rounded-2xl border border-slate-700/60 bg-slate-800 p-4" aria-labelledby="latest-applicants-title">
+      <h2 id="latest-applicants-title" className="text-base font-bold">أحدث طلبات التقديم</h2>
       {cards}
     </section>
   );

@@ -7,7 +7,7 @@ import type { JobListing } from '../../components/shared/listings';
 import { jobCategory } from '../../utils/jobCategories';
 
 const filterTabs: { key: FilterTab; label: string }[] = [
-  { key: "all", label: "الكل (435)" },
+  { key: "all", label: "الكل" },
   { key: "tech", label: "تقنية" },
   { key: "vocational", label: "مهنية وحرفية" },
   { key: "business", label: "أعمال" },

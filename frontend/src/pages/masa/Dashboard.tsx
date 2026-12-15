@@ -4,7 +4,7 @@ import ProfileNav from "../../components/masa/dashboard/ProfileNav";
 
 import { getCurrentProfile } from '../../api/profileApi';
 
-const CV_STORAGE_KEY = "bridge_web1_cv_data_v1";
+import { getCvStorageKey } from '../../utils/cvStorage';
 
 interface MockProfileData {
   name?: string;
@@ -26,7 +26,8 @@ interface StoredCvData {
 
 function getLocalCvProgress(): number {
   try {
-    const raw = localStorage.getItem(CV_STORAGE_KEY);
+    const storageKey = getCvStorageKey();
+    const raw = storageKey ? localStorage.getItem(storageKey) : null;
     if (!raw) return 0;
     const parsed = JSON.parse(raw) as StoredCvData;
     const checks = [
@@ -76,7 +77,7 @@ export default function Dashboard() {
       ? profile.activeProjects
       : Array.isArray(profile?.projects)
       ? profile.projects.length
-      : 3;
+      : 0;
 
   const cvStatusLabel =
     profile?.cvStatus ||

@@ -77,7 +77,7 @@ function Browse() {
           </div>
         </div>
         {isJob
-          ? <Button text="نشر وظيفة" to="/post-job" />
+          ? <Button text="نشر وظيفة" to="/post-job?from=browse" />
           : !role ? <Button text="سجّل لإضافة إعلانك" to={loginPath('student', '/browse?tab=workers&post=1')} />
           : <Button text="أضف إعلانك" onClick={() => setShowWorkerForm(true)} />}
       </div>}

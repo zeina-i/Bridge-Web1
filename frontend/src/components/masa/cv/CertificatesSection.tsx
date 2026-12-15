@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import type { CvItem } from "../../../pages/masa/CVBuilder";
 
+import CvItemList from "./CvItemList";
+
 interface CertificatesSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -81,11 +83,7 @@ export default function CertificatesSection({
           </div>
         )}
 
-        <div className="sm:col-span-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-400">
-            تُحفظ الشهادات تلقائياً في السيرة الذاتية والـ API.
-          </span>
-
+        <div className="sm:col-span-3 flex justify-end">
           <button
             type="submit"
             className="rounded-xl bg-cyan-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
@@ -95,38 +93,7 @@ export default function CertificatesSection({
         </div>
       </form>
 
-      {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-700 p-3 text-center text-xs text-slate-400">
-          لم تتم إضافة شهادات بعد.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((cert) => (
-            <li
-              key={cert.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-800/70 px-4 py-3"
-            >
-              <div>
-                <p className="font-semibold text-white">{cert.title}</p>
-                {cert.subtitle && (
-                  <p className="text-xs text-cyan-300">{cert.subtitle}</p>
-                )}
-                {cert.details && (
-                  <p className="mt-0.5 text-xs text-slate-400">{cert.details}</p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onRemove(cert.id)}
-                className="shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
-              >
-                حذف
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CvItemList items={items} emptyText="لم تتم إضافة شهادات بعد." onRemove={onRemove} />
     </section>
   );
 }

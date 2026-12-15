@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import type { CvItem } from "../../../pages/masa/CVBuilder";
 
+import CvItemList from "./CvItemList";
+
 interface ExperienceSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -81,11 +83,7 @@ export default function ExperienceSection({
           </div>
         )}
 
-        <div className="sm:col-span-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-400">
-            تُحفظ الخبرات والتدريب تلقائياً في السيرة الذاتية والـ API.
-          </span>
-
+        <div className="sm:col-span-3 flex justify-end">
           <button
             type="submit"
             className="rounded-xl bg-cyan-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
@@ -95,38 +93,7 @@ export default function ExperienceSection({
         </div>
       </form>
 
-      {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-700 p-3 text-center text-xs text-slate-400">
-          لم تتم إضافة خبرات أو تدريبات بعد.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((exp) => (
-            <li
-              key={exp.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-800/70 px-4 py-3"
-            >
-              <div>
-                <p className="font-semibold text-white">{exp.title}</p>
-                {exp.subtitle && (
-                  <p className="text-xs text-cyan-300">{exp.subtitle}</p>
-                )}
-                {exp.details && (
-                  <p className="mt-0.5 text-xs text-slate-400">{exp.details}</p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onRemove(exp.id)}
-                className="shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
-              >
-                حذف
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CvItemList items={items} emptyText="لم تتم إضافة خبرات أو تدريبات بعد." onRemove={onRemove} />
     </section>
   );
 }

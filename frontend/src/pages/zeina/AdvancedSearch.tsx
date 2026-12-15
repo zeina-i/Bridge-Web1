@@ -1,25 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { JOBS_API_URL, getRecords, type ApiList } from '../../api/api';
 import { normalizeJob, type JobListing } from '../../components/shared/listings';
+import JobListingCard from '../../components/yazan/JobListingCard';
 import { useApiData } from '../../hooks/useApiData';
 
 type FilterKey = "all" | "full_time" | "coop" | "remote" | "riyadh";
-
-interface JobItem {
-  id: string;
-  title: string;
-  company: string;
-  typeLabel: string;
-  typeColor: "purple" | "pink" | "cyan";
-  description: string;
-  location: string;
-  compensation: string;
-  compensationIcon: "money" | "cert";
-  postedAt: string;
-  actionLabel: "تقديم" | "عرض التفاصيل";
-  tags: FilterKey[];
-}
 
 const filterChips: { key: FilterKey; label: string }[] = [
   { key: "all", label: "الكل" },
@@ -31,18 +17,8 @@ const filterChips: { key: FilterKey; label: string }[] = [
 
 function AdvancedSearch() {
   const data = useApiData<ApiList<JobListing>>(JOBS_API_URL);
-  const jobsData: JobItem[] = getRecords(data).map(normalizeJob).map(job => ({
-    id: job.id,
-    title: job.title ?? '',
-    company: job.company ?? '',
-    typeLabel: job.arrangement ?? '',
-    typeColor: 'purple',
-    description: job.note ?? '',
-    location: job.location ?? '',
-    compensation: job.pay ?? '',
-    compensationIcon: 'money',
-    postedAt: job.createdAt ? new Date(job.createdAt).toLocaleDateString('ar') : '',
-    actionLabel: 'عرض التفاصيل',
+  const jobsData = getRecords(data).map(normalizeJob).map(job => ({
+    ...job,
     tags: [
       'all',
       ...(/دوام كامل|full.?time/i.test(job.arrangement ?? '') ? ['full_time' as const] : []),
@@ -57,33 +33,21 @@ function AdvancedSearch() {
   const [appliedQuery, setAppliedQuery] = useState(query);
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [feedbackMessage, setFeedbackMessage] = useState<string>("");
-
-
+  const searchTerm = appliedQuery.trim().toLowerCase();
   const filteredJobs = jobsData.filter((job) => {
     const matchesFilter =
       activeFilter === "all" || job.tags.includes(activeFilter);
     const matchesSearch =
-      !appliedQuery.trim() ||
-      job.title.toLowerCase().includes(appliedQuery.trim().toLowerCase()) ||
-      job.company.toLowerCase().includes(appliedQuery.trim().toLowerCase()) ||
-      job.description.toLowerCase().includes(appliedQuery.trim().toLowerCase());
+      !searchTerm ||
+      (job.title ?? '').toLowerCase().includes(searchTerm) ||
+      (job.company ?? '').toLowerCase().includes(searchTerm) ||
+      (job.note ?? '').toLowerCase().includes(searchTerm);
 
     return matchesFilter && matchesSearch;
   });
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / 5));
   const page = Math.min(currentPage, totalPages);
   const visibleJobs = filteredJobs.slice((page - 1) * 5, page * 5);
-
-  function getBadgeStyle(color: JobItem["typeColor"]): string {
-    if (color === "pink") {
-      return "bg-pink-300/15 text-pink-300 border border-pink-300/30";
-    }
-    if (color === "cyan") {
-      return "bg-cyan-400/15 text-cyan-400 border border-cyan-400/30";
-    }
-    return "bg-purple-300/15 text-purple-300 border border-purple-300/30";
-  }
 
   function handleSearchChange(event: ChangeEvent<HTMLInputElement>): void {
     setSearchQuery(event.target.value);
@@ -93,7 +57,6 @@ function AdvancedSearch() {
     event.preventDefault();
     setAppliedQuery(searchQuery);
     setCurrentPage(1);
-    setFeedbackMessage("");
   }
 
   return (
@@ -114,7 +77,7 @@ function AdvancedSearch() {
             value={searchQuery}
             onChange={handleSearchChange}
             placeholder="ابحث عن وظيفة أو تخصص..."
-            className="flex-1 bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none px-2 py-1.5"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none px-2 py-1.5"
           />
           {appliedQuery && (
             <button
@@ -122,6 +85,7 @@ function AdvancedSearch() {
               onClick={() => {
                 setSearchQuery("");
                 setAppliedQuery("");
+                setCurrentPage(1);
               }}
               className="text-xs text-gray-400 hover:text-white px-2"
             >
@@ -146,7 +110,6 @@ function AdvancedSearch() {
                 onClick={() => {
                   setActiveFilter(chip.key);
                   setCurrentPage(1);
-                  setFeedbackMessage("");
                 }}
                 className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shrink-0 transition ${
                   isActive
@@ -169,71 +132,11 @@ function AdvancedSearch() {
           </span>
         </div>
 
-        {feedbackMessage && (
-          <div className="bg-[#13172D] border border-cyan-400/40 rounded-xl px-4 py-2.5 text-xs text-cyan-400 flex items-center justify-between">
-            <span>{feedbackMessage}</span>
-            <Link
-              to="/browse"
-              className="underline font-bold text-purple-300"
-            >
-              تصفح الوظائف ←
-            </Link>
-          </div>
-        )}
-
         <section className="space-y-4">
           {data === undefined && <p role="status">جاري تحميل الوظائف...</p>}
           {data === null && <p role="status">تعذّر تحميل الوظائف.</p>}
           {data && !filteredJobs.length && <p role="status">لا توجد نتائج مطابقة.</p>}
-          {visibleJobs.map((job) => (
-            <article
-              key={job.id}
-              className="bg-[#13172D] border border-[#1A1A34] rounded-2xl p-4 sm:p-5 space-y-3"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
-                    {job.title}
-                  </h2>
-                  <p className="text-xs text-gray-400 mt-0.5">{job.company}</p>
-                </div>
-
-                <span
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 ${getBadgeStyle(
-                    job.typeColor
-                  )}`}
-                >
-                  {job.typeLabel}
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                {job.description}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 text-xs text-gray-300 pt-1">
-                <span className="flex items-center gap-1 text-cyan-400">
-                  <span>📍</span>
-                  <span>{job.location}</span>
-                </span>
-                <span className="flex items-center gap-1 text-pink-300">
-                  <span>{job.compensationIcon === "money" ? "💵" : "🎓"}</span>
-                  <span>{job.compensation}</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-[#1A1A34]">
-                <span className="text-[11px] text-gray-400">{job.postedAt}</span>
-
-                <Link
-                  to={`/jobs/${encodeURIComponent(job.id)}`}
-                  className="px-4 py-1.5 rounded-xl bg-purple-300 text-[#070717] text-xs sm:text-sm font-bold hover:bg-purple-400 transition"
-                >
-                  {job.actionLabel}
-                </Link>
-              </div>
-            </article>
-          ))}
+          {visibleJobs.map(job => <JobListingCard key={job.id} job={job} />)}
         </section>
 
         <div className="flex items-center justify-between pt-2">

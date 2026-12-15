@@ -69,7 +69,6 @@ export default function LoginRegister() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const [rememberMe, setRememberMe] = useState<boolean>(true)
   const [errorMsg, setErrorMsg] = useState<string>('')
-  const [successMsg, setSuccessMsg] = useState<string>('')
 
   function finishLogin(user: StoredUser, remember: boolean) {
     localStorage.removeItem('bridgeUser')
@@ -87,12 +86,6 @@ export default function LoginRegister() {
     storage.setItem('bridgeOwnerId', user.ownerId)
     storage.setItem('bridgeFullName', user.fullName)
 
-    // إبقاء نسخة في localStorage لضمان استمرار التعرف على الحساب بعد التحديث
-    localStorage.setItem('bridgeUser', user.identifier)
-    localStorage.setItem('bridgeRole', user.role)
-    localStorage.setItem('bridgeOwnerId', user.ownerId)
-    localStorage.setItem('bridgeFullName', user.fullName)
-
     const next = params.get('next') || ''
     const allowed =
       user.role === 'employer'
@@ -103,7 +96,6 @@ export default function LoginRegister() {
 
   const clearMessages = () => {
     setErrorMsg('')
-    setSuccessMsg('')
   }
 
   const handleIdentifierChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -315,18 +307,10 @@ export default function LoginRegister() {
                 />
                 <span>تذكرني</span>
               </label>
-              <button
-                type="button"
-                onClick={() => setSuccessMsg('استعادة كلمة المرور غير متاحة في النسخة الحالية.')}
-                className="text-purple-300 hover:underline"
-              >
-                نسيت كلمة المرور؟
-              </button>
             </div>
           )}
 
           {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
-          {successMsg && <p className="text-xs text-emerald-400">{successMsg}</p>}
 
           <button
             type="submit"
