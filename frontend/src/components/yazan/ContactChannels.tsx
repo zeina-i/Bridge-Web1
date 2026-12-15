@@ -19,9 +19,7 @@ function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
     <section aria-labelledby="contact-channels" className="flex flex-col gap-3">
       <h2 id="contact-channels" className="text-sm font-semibold">قنوات التواصل</h2>
 
-      {!info && <p role="status" className="text-sm text-[#ccc3d3]">
-        {info === undefined ? 'جاري تحميل معلومات التواصل...' : 'معلومات التواصل غير متاحة حالياً.'}
-      </p>}
+      {!info && <p role="status" className="text-sm text-[#ccc3d3]">معلومات التواصل غير متاحة حالياً.</p>}
 
       {info?.email && (
         <div className={panel}>

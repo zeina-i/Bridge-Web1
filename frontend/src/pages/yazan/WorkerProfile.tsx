@@ -13,12 +13,12 @@ function WorkerProfile({ workerId }: { workerId: string }) {
     <PageLayout title="الملف المهني" backTo="/browse?tab=workers" backText="الرجوع للمهنيين">
       {loading && <p role="status">جاري تحميل بيانات العامل...</p>}
       {error && <p role="status" className="text-[#ffb4ab]">تعذّر تحميل الملف. تأكد من الرابط وحاول مرة أخرى.</p>}
-      {worker && <WorkerContent worker={worker} workerId={workerId} />}
+      {worker && <WorkerContent worker={worker} />}
     </PageLayout>
   )
 }
 
-function WorkerContent({ worker, workerId }: { worker: Worker; workerId: string }) {
+function WorkerContent({ worker }: { worker: Worker }) {
   const panel = 'rounded-xl bg-[#1e1e2e] p-4'
   const skills = textList(worker.skills)
   const phone = phoneLink(worker.phone)
@@ -31,7 +31,6 @@ function WorkerContent({ worker, workerId }: { worker: Worker; workerId: string 
 
   return (
     <>
-      <span dir="ltr" className="self-end rounded bg-[#292839] px-2 py-1 font-mono text-[10px] text-[#75d4e8]">ID: {workerId}</span>
       <section className="rounded-2xl bg-gradient-to-bl from-[#353049] via-[#252439] to-[#213340] p-4">
         <div className="flex items-start gap-3">
           {worker.avatar ? <img src={worker.avatar} alt={worker.name} className="size-20 shrink-0 rounded-xl object-cover sm:size-24" /> : <div className="grid size-20 shrink-0 place-items-center rounded-xl bg-[#333344] text-2xl text-[#d7baff]">{worker.name?.charAt(0)}</div>}

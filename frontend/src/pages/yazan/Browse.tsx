@@ -23,6 +23,7 @@ function Browse() {
   const [params, setParams] = useSearchParams()
   const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
   const isJob = activeTab === 'jobs'
+  const title = isJob ? 'تصفح الوظائف' : 'الحرفيون والمهنيون'
   const { data, loading, error, setData } = useApiRequest<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, true)
   const [showWorkerForm, setShowWorkerForm] = useState(params.get('post') === '1')
   const role = getSession()?.role
@@ -42,8 +43,8 @@ function Browse() {
   }
 
   return (
-    <PageLayout title="تصفح الوظائف">
-      <h1 className="text-xl font-bold">تصفح الوظائف</h1>
+    <PageLayout title={title}>
+      <h1 className="text-xl font-bold">{title}</h1>
       <div className="flex gap-2 rounded-lg bg-[#1e1e2e] p-1" role="group" aria-label="نوع التصفح">
         {tabs.map(tab => (
           <Button key={tab.value} text={tab.label} icon={tab.icon} aria-pressed={activeTab === tab.value} onClick={() => changeTab(tab.value)}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Icon from '../shared/Icon'
 import ListingCard from './ListingCard'
-import type { JobListing } from '../shared/listings'
+import { jobStatusLabel, type JobListing } from '../shared/listings'
 
 function PostingAge({ createdAt }: { createdAt?: string }) {
   const [now] = useState(Date.now)
@@ -13,10 +13,10 @@ function PostingAge({ createdAt }: { createdAt?: string }) {
 }
 
 function JobListingCard({ job }: { job: JobListing }) {
-  const badge = job.status === 'active' ? 'متاحة' : job.status === 'closed' ? 'مغلقة' : job.status
+  const badge = jobStatusLabel(job.status)
 
   return <ListingCard
-    title={job.title || 'وظيفة بدون مسمى'} subtitle={job.company ?? ''} badge={badge ?? ''}
+    title={job.title || 'وظيفة بدون مسمى'} subtitle={job.company ?? ''} badge={badge}
     icon="terminal" subtitleIcon="building" note={job.note}
     details={[
       { text: job.location, color: 'text-[#75d4e8]', icon: 'location' },
