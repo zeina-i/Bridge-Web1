@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import type { CvItem } from "../../../pages/masa/CVBuilder";
 
+import CvItemList from "./CvItemList";
+
 interface LanguagesSectionProps {
   items: CvItem[];
   onAdd: (item: Omit<CvItem, "id">) => void;
@@ -81,11 +83,7 @@ export default function LanguagesSection({
           </div>
         )}
 
-        <div className="sm:col-span-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-400">
-            تُحفظ اللغات تلقائياً في السيرة الذاتية والـ API.
-          </span>
-
+        <div className="sm:col-span-3 flex justify-end">
           <button
             type="submit"
             className="rounded-xl bg-cyan-500 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
@@ -95,38 +93,7 @@ export default function LanguagesSection({
         </div>
       </form>
 
-      {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-700 p-3 text-center text-xs text-slate-400">
-          لم تتم إضافة لغات بعد.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((lang) => (
-            <li
-              key={lang.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-800/70 px-4 py-3"
-            >
-              <div>
-                <p className="font-semibold text-white">{lang.title}</p>
-                {lang.subtitle && (
-                  <p className="text-xs text-cyan-300">{lang.subtitle}</p>
-                )}
-                {lang.details && (
-                  <p className="mt-0.5 text-xs text-slate-400">{lang.details}</p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onRemove(lang.id)}
-                className="shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20"
-              >
-                حذف
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CvItemList items={items} emptyText="لم تتم إضافة لغات بعد." onRemove={onRemove} />
     </section>
   );
 }

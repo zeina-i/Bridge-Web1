@@ -1,23 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
-interface StatItem {
-  value: string;
-  label: string;
-  colorClass: string;
-}
-
 interface FeatureItem {
   title: string;
   description: string;
   accentClass: string;
 }
-
-const stats: StatItem[] = [
-  { value: "1,000+", label: "فرصة وتدريب", colorClass: "text-cyan-400" },
-  { value: "500+", label: "شركة وورشة", colorClass: "text-purple-300" },
-  { value: "95%", label: "نسبة التوظيف", colorClass: "text-pink-300" },
-];
 
 const features: FeatureItem[] = [
   {
@@ -104,20 +92,6 @@ function LandingPage() {
               استكشف الفئات
             </Link>
           </div>
-        </section>
-
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gradient-to-r from-[#1A1A34] to-[#13172D] border border-[#1A1A34] rounded-2xl p-5 text-center">
-          {stats.map((item) => (
-            <div
-              key={item.label}
-              className="bg-[#13172D] rounded-xl p-4 border border-[#1A1A34]"
-            >
-              <div className={`text-2xl font-bold ${item.colorClass}`}>
-                {item.value}
-              </div>
-              <div className="text-xs text-gray-300 mt-1">{item.label}</div>
-            </div>
-          ))}
         </section>
 
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4">

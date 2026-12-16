@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-const CV_STORAGE_KEY = "bridge_web1_cv_data_v1";
+import { getCvStorageKey } from "../../../utils/cvStorage";
 
 interface PortfolioStatsProps {
-  projectsCount: number;
+  projectsCount: number | null;
 }
 
 interface StoredCvData {
@@ -15,7 +15,8 @@ interface StoredCvData {
 export default function PortfolioStats({ projectsCount }: PortfolioStatsProps) {
   const [cvCounts] = useState(() => {
     try {
-      const raw = localStorage.getItem(CV_STORAGE_KEY);
+      const storageKey = getCvStorageKey();
+      const raw = storageKey ? localStorage.getItem(storageKey) : null;
       if (!raw) return { experience: 0, certificates: 0, languages: 0 };
       const parsed = JSON.parse(raw) as StoredCvData;
       return {
@@ -34,7 +35,7 @@ export default function PortfolioStats({ projectsCount }: PortfolioStatsProps) {
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
         <p className="text-xs text-slate-400">المشاريع</p>
-        <p className="mt-1 text-2xl font-bold text-cyan-400">{projectsCount}</p>
+        <p className="mt-1 text-2xl font-bold text-cyan-400">{projectsCount ?? "—"}</p>
       </div>
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">

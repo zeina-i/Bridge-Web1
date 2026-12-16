@@ -7,7 +7,7 @@ import type { JobListing } from '../../components/shared/listings';
 import { jobCategory } from '../../utils/jobCategories';
 
 const filterTabs: { key: FilterTab; label: string }[] = [
-  { key: "all", label: "الكل (435)" },
+  { key: "all", label: "الكل" },
   { key: "tech", label: "تقنية" },
   { key: "vocational", label: "مهنية وحرفية" },
   { key: "business", label: "أعمال" },
@@ -50,12 +50,12 @@ function CategorySelection() {
     >
 
       {/* المحتوى الرئيسي */}
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-6 space-y-5">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pt-6 sm:px-6">
         <section className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-white leading-snug">
             استكشف مجالات العمل والتدريب
           </h1>
-          <p className="text-sm text-gray-300 leading-relaxed">
+          <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
             اختر التخصص المناسب وتصفح أحدث الوظائف والبرامج التدريبية المعتمدة.
           </p>
         </section>
@@ -84,11 +84,14 @@ function CategorySelection() {
         </section>
 
         {/* كروت المجالات */}
-        <section className="space-y-4">
-          {filteredCategories.map((item) => (
-            <article
+        <section className="grid gap-4 md:grid-cols-2">
+          {filteredCategories.map((item) => {
+            const jobCount = jobs.filter(job => jobCategory(job) === item.id).length;
+            const empty = data != null && jobCount === 0;
+            return (
+              <article
               key={item.id}
-              className="bg-[#13172D] border border-[#1A1A34] rounded-2xl p-4 sm:p-5 space-y-4"
+              className={`flex h-full flex-col gap-4 rounded-2xl border p-4 sm:p-5 ${empty ? 'border-[#222437] bg-[#101326]' : 'border-[#1A1A34] bg-[#13172D]'}`}
             >
               <div className="flex items-start gap-3.5">
                 <div
@@ -100,34 +103,35 @@ function CategorySelection() {
                 </div>
 
                 <div className="space-y-1 flex-1">
-                  <h2 className="text-base sm:text-lg font-bold text-white">
+                  <h2 className="text-lg font-bold text-white sm:text-xl">
                     {item.title}
                   </h2>
-                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <p className="text-sm leading-relaxed text-gray-300 sm:text-base">
                     {item.description}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                 <span
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold ${getBadgeClasses(
+                  className={`rounded-lg px-3 py-1 text-sm font-semibold ${empty ? 'bg-[#242638] text-gray-400' : getBadgeClasses(
                     item.accentColor
                   )}`}
                 >
-                  {data === undefined ? 'جاري التحميل...' : data === null ? 'العدد غير متاح' : `${jobs.filter(job => jobCategory(job) === item.id).length} وظيفة`}
+                  {data === undefined ? 'جاري التحميل...' : data === null ? 'العدد غير متاح' : `${jobCount} وظيفة`}
                 </span>
 
-                <Link
+                {empty ? <span className="text-sm text-gray-500">لا وظائف حالياً</span> : <Link
                   to={`/browse?category=${encodeURIComponent(item.id)}`}
-                  className="px-4 py-2 rounded-xl bg-[#070717] border border-[#1A1A34] text-xs sm:text-sm font-medium text-gray-200 hover:border-purple-300 hover:text-purple-300 transition flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 rounded-xl border border-[#1A1A34] bg-[#070717] px-4 py-2 text-sm font-medium text-gray-200 transition hover:border-purple-300 hover:text-purple-300"
                 >
                   <span>عرض الوظائف</span>
                   <span>←</span>
-                </Link>
+                </Link>}
               </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </section>
       </main>
 

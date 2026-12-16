@@ -160,7 +160,7 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
   }
 
   if (page === "/dashboard") return (
-    <div className="yara-portal flex flex-1 flex-col">
+    <div className="yara-portal flex flex-1 flex-col min-h-0!">
       <CompanyDashboard
         jobs={jobs}
         applicants={applicants}
@@ -178,7 +178,7 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
   )
   if (page === "/post-job") return (
     <div className="yara-portal flex flex-1 flex-col">
-      <PostJob fromBrowse onPublish={handlePublish} onSelect={handleSelect} />
+      <PostJob onPublish={handlePublish} onSelect={handleSelect} />
     </div>
   )
   return (
@@ -199,6 +199,7 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
 function AppRoutes() {
   const { pathname, search } = useLocation()
   const user = getSession()
+  const accountKey = user?.ownerId || user?.identifier
   const [, refreshSession] = useState(0)
   useEffect(() => {
     function refresh(event: StorageEvent) {
@@ -226,10 +227,10 @@ function AppRoutes() {
             <Route path="/ai-coach" element={<AICoach />} />
             <Route path="/career-goal" element={<TargetCareer />} />
             <Route path="/skill-analysis" element={<SkillAnalysis />} />
-            <Route path="/account" element={<Dashboard />} />
+            <Route path="/account" element={<Dashboard key={accountKey} />} />
             <Route path="/account/edit" element={<EditProfile />} />
-            <Route path="/account/cv" element={<CVBuilder />} />
-            <Route path="/account/portfolio" element={<Portfolio />} />
+            <Route path="/account/cv" element={<CVBuilder key={accountKey} />} />
+            <Route path="/account/portfolio" element={<Portfolio key={accountKey} />} />
           </Route>
           <Route element={<RequireRole role="employer" />}>
             {['/dashboard', '/post-job', '/applicants'].map(path => <Route key={path} path={path} element={<EmployerPages key={user?.ownerId} ownerId={user?.ownerId ?? ''} page={path} />} />)}

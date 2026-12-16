@@ -1,15 +1,13 @@
 import { type FormEvent, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../../components/shared/Button';
 import PageLayout from '../../components/shared/PageLayout';
-import Header from '../../components/yara/Header';
 import PostJobInfo from '../../components/yara/PostJobInfo';
 import PostJobTip from '../../components/yara/PostJobTip';
 import PostJobBasicInfo from '../../components/yara/PostJobBasicInfo';
 import PostJobContract from '../../components/yara/PostJobContract';
 import PostJobSkills from '../../components/yara/PostJobSkills';
 import PostJobDescription from '../../components/yara/PostJobDescription';
-import Footer from '../../components/yara/Footer';
 import Message from '../../components/yara/Message';
 import { hasJobErrors, validateJob } from '../../utils/validation';
 import type { Job, JobDraft, JobErrors, JobField, Selection } from '../../types';
@@ -20,12 +18,13 @@ const emptyJob: JobDraft = {
 };
 
 interface PostJobProps {
-  fromBrowse?: boolean;
   onPublish: (job: JobDraft, onSuccess: (savedJob: Job) => void) => void | Promise<void>;
   onSelect?: (selection: Selection) => void;
 }
 
-function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
+function PostJob({ onPublish, onSelect }: PostJobProps) {
+  const [params] = useSearchParams();
+  const fromBrowse = params.get('from') === 'browse';
   const [job, setJob] = useState(emptyJob);
   const [errors, setErrors] = useState<JobErrors>({});
   const [published, setPublished] = useState<Job | null>(null);
@@ -76,8 +75,8 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
     }
   }
 
-  const content = (
-    <>
+  return (
+    <PageLayout title="نشر وظيفة" backTo={fromBrowse ? '/browse' : '/dashboard'} backText={fromBrowse ? 'العودة لتصفح الوظائف' : 'العودة للوحة التحكم'}>
       <PostJobInfo />
       <PostJobTip />
       <form onSubmit={handleSubmit} noValidate>
@@ -91,9 +90,7 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
           {published && <>
             <Message>{`تم نشر وظيفة "${published.title}" بنجاح.`}</Message>
             <div className="flex flex-wrap gap-2">
-              {fromBrowse && (
-                <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />
-              )}
+              <Button to={`/jobs/${encodeURIComponent(published.id)}`} text="عرض تفاصيل الوظيفة" />
               <Link to={`/applicants?jobId=${encodeURIComponent(published.id)}`} onClick={() => onSelect?.({ jobId: published.id })} className="inline-flex min-h-10 items-center rounded-lg bg-slate-700 px-4 text-sm font-semibold text-white hover:bg-slate-600">
                 عرض المتقدمين على هذه الوظيفة
               </Link>
@@ -101,29 +98,10 @@ function PostJob({ fromBrowse = false, onPublish, onSelect }: PostJobProps) {
           </>}
           <div className="flex flex-wrap gap-3 mt-5">
             <Button type="submit" text={saving ? 'جاري النشر...' : 'نشر الوظيفة'} />
-            {!fromBrowse && <Link to="/dashboard" className="rounded-lg bg-slate-700 px-5 py-2">العودة للوحة التحكم</Link>}
           </div>
         </fieldset>
       </form>
-    </>
-  );
-
-  if (fromBrowse) {
-    return <PageLayout title="نشر وظيفة" backTo="/browse" backText="العودة لتصفح الوظائف">
-      <div className="flex flex-wrap gap-2">
-        <Button to="/dashboard" text="لوحة تحكم الشركة" className="bg-[#292839]! text-[#e3e0f7]!" />
-        <Button to="/applicants" text="إدارة المتقدمين" className="bg-[#292839]! text-[#e3e0f7]!" />
-      </div>
-      {content}
-    </PageLayout>;
-  }
-
-  return (
-    <div className="min-h-screen bg-[#070717] text-white">
-      <Header title="Post New Job" back activePage="post-job" />
-      {content}
-      <Footer />
-    </div>
+    </PageLayout>
   );
 }
 export default PostJob;

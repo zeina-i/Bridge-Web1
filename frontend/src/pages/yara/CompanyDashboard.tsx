@@ -1,11 +1,9 @@
-import Header from '../../components/yara/Header';
-import CompanyInfo from '../../components/yara/CompanyInfo';
+import { Link } from 'react-router-dom';
+import Button from '../../components/shared/Button';
 import DashboardStats from '../../components/yara/DashboardStats';
 import Applicants from '../../components/yara/Applicants';
 import Activity from '../../components/yara/Activity';
-import QuickActions from '../../components/yara/QuickActions';
-import Footer from '../../components/yara/Footer';
-import company from '../../data/company';
+import { getSession } from '../../utils/session';
 import type { Activity as ActivityType, Applicant, ApplicantChange, Job, Selection } from '../../types';
 
 interface CompanyDashboardProps {
@@ -23,19 +21,40 @@ interface CompanyDashboardProps {
 }
 
 function CompanyDashboard(props: CompanyDashboardProps) {
+  const companyName = getSession()?.fullName;
+  const hasApplicants = props.applicants.length > 0;
+  const hasActivities = props.activities.length > 0;
+  const hasUpdates = hasApplicants || hasActivities;
+
   return (
-    <div className="bg-slate-900 text-white min-h-screen font-sans">
-      <Header activePage="dashboard" />
-      <main className="max-w-5xl mx-auto px-4 py-6">
-        {props.loading && <p className="text-gray-300 mb-3">جاري تحميل البيانات...</p>}
-        {props.error && <p className="text-red-300 mb-3">{props.error}</p>}
-        <CompanyInfo company={company} />
-        <DashboardStats activeJobs={props.activeJobs} totalApplicants={props.totalApplicants} underReview={props.underReview} interviews={props.interviews} onSelect={props.onSelect} />
-        <Applicants applicants={props.applicants} jobs={props.jobs} onSelect={props.onSelect} onUpdate={props.onUpdate} />
-        <Activity activities={props.activities} onSelect={props.onSelect} />
-        <QuickActions />
+    <div className="flex flex-1 flex-col bg-[#111829] text-white">
+      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-7 sm:px-6">
+        <header className="rounded-2xl border border-slate-700/60 bg-slate-800 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold sm:text-3xl">لوحة تحكم الشركة</h1>
+              <p className="mt-2 text-base text-slate-300">{companyName}</p>
+              <Link to="/contact" className="mt-3 inline-block text-sm text-[#d7baff] hover:underline">تواصل مع دعم جسر</Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button to="/post-job" text="نشر وظيفة" className="bg-purple-600! text-white!" />
+              <Link to="/applicants" className="rounded-lg border border-slate-500 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-700">
+                المتقدمين
+              </Link>
+            </div>
+          </div>
+        </header>
+        {props.loading && <p role="status" className="text-sm text-gray-300">جاري تحميل البيانات...</p>}
+        {props.error && <p role="alert" className="text-sm text-red-300">{props.error}</p>}
+        <DashboardStats activeJobs={props.activeJobs} totalApplicants={props.totalApplicants} underReview={props.underReview} interviews={props.interviews} />
+        {hasUpdates && (
+          <div className={hasApplicants && hasActivities ? 'grid items-start gap-3 md:grid-cols-[3fr_2fr]' : ''}>
+            {hasApplicants && <Applicants applicants={props.applicants} jobs={props.jobs} onSelect={props.onSelect} onUpdate={props.onUpdate} />}
+            {hasActivities && <Activity activities={props.activities} onSelect={props.onSelect} />}
+          </div>
+        )}
+        {!hasUpdates && !props.loading && !props.error && <p className="rounded-xl bg-slate-800 p-5 text-sm text-[#ccc3d3]">ستظهر الطلبات والنشاطات هنا بعد نشر وظيفة.</p>}
       </main>
-      <Footer />
     </div>
   );
 }

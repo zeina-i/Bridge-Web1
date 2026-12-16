@@ -4,7 +4,7 @@ import ProfileNav from "../../components/masa/dashboard/ProfileNav";
 
 import { getCurrentProfile } from '../../api/profileApi';
 
-const CV_STORAGE_KEY = "bridge_web1_cv_data_v1";
+import { getCvStorageKey } from '../../utils/cvStorage';
 
 interface MockProfileData {
   name?: string;
@@ -26,7 +26,8 @@ interface StoredCvData {
 
 function getLocalCvProgress(): number {
   try {
-    const raw = localStorage.getItem(CV_STORAGE_KEY);
+    const storageKey = getCvStorageKey();
+    const raw = storageKey ? localStorage.getItem(storageKey) : null;
     if (!raw) return 0;
     const parsed = JSON.parse(raw) as StoredCvData;
     const checks = [
@@ -76,7 +77,7 @@ export default function Dashboard() {
       ? profile.activeProjects
       : Array.isArray(profile?.projects)
       ? profile.projects.length
-      : 3;
+      : 0;
 
   const cvStatusLabel =
     profile?.cvStatus ||
@@ -130,7 +131,7 @@ export default function Dashboard() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
           <p className="text-xs text-slate-400">الشهادات المسجلة</p>
           <p className="mt-2 text-2xl font-bold text-purple-300">
-            {Array.isArray(profile?.certificates) ? profile.certificates.length : 4}
+            {Array.isArray(profile?.certificates) ? profile.certificates.length : 0}
           </p>
           <p className="mt-1 text-xs text-slate-400">أكاديمية ومهنية</p>
         </div>

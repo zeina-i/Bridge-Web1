@@ -8,11 +8,15 @@ import { getCurrentProfile } from '../../api/profileApi';
 
 interface ProfileResponseItem {
   projects?: PortfolioProject[];
+  linkedin?: string;
+  github?: string;
 }
 
 function Portfolio() {
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState(false);
+  const [links, setLinks] = useState<{ linkedin?: string; github?: string }>({});
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(
     null
   );
@@ -21,9 +25,10 @@ function Portfolio() {
     getCurrentProfile<ProfileResponseItem>()
       .then((data) => {
         setProjects(Array.isArray(data.projects) ? data.projects : []);
+        setLinks({ linkedin: data.linkedin, github: data.github });
       })
-      .catch((error: unknown) => {
-        console.error("Error fetching projects:", error);
+      .catch(() => {
+        setLoadError(true);
       })
       .finally(() => {
         setLoading(false);
@@ -43,11 +48,13 @@ function Portfolio() {
 
       <ProfileNav />
 
-      <PortfolioStats projectsCount={projects.length} />
+      <PortfolioStats projectsCount={loading || loadError ? null : projects.length} />
 
       <div className="space-y-4">
         {loading ? (
           <p className="text-sm text-slate-400">جاري تحميل المشاريع...</p>
+        ) : loadError ? (
+          <p role="alert" className="text-sm text-red-300">تعذّر تحميل المشاريع. حدّث الصفحة للمحاولة مرة أخرى.</p>
         ) : projects.length > 0 ? (
           projects.map((project, index) => (
             <ProjectCard
@@ -61,7 +68,7 @@ function Portfolio() {
         )}
       </div>
 
-      <ContactCard />
+      <ContactCard linkedinUrl={links.linkedin} githubUrl={links.github} />
 
       {selectedProject && (
         <div

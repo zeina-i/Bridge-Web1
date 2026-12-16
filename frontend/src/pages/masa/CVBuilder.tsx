@@ -7,6 +7,7 @@ import ExperienceSection from "../../components/masa/cv/ExperienceSection";
 import ProjectsSection from "../../components/masa/cv/ProjectsSection";
 import CertificatesSection from "../../components/masa/cv/CertificatesSection";
 import LanguagesSection from "../../components/masa/cv/LanguagesSection";
+import { getCvStorageKey } from "../../utils/cvStorage";
 
 export interface CvItem {
   id: string;
@@ -23,8 +24,6 @@ export interface CvData {
   languages: CvItem[];
 }
 
-const STORAGE_KEY = "bridge_web1_cv_data_v1";
-
 const initialCvData: CvData = {
   education: [],
   experience: [],
@@ -34,9 +33,10 @@ const initialCvData: CvData = {
 };
 
 function CVBuilder() {
+  const storageKey = getCvStorageKey();
   const [cvData, setCvData] = useState<CvData>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = storageKey ? localStorage.getItem(storageKey) : null;
       return saved ? (JSON.parse(saved) as CvData) : initialCvData;
     } catch {
       return initialCvData;
@@ -44,12 +44,13 @@ function CVBuilder() {
   });
 
   useEffect(() => {
+    if (!storageKey) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cvData));
+      localStorage.setItem(storageKey, JSON.stringify(cvData));
     } catch {
       // تجاهل أخطاء التخزين المحلي إن وجدت
     }
-  }, [cvData]);
+  }, [cvData, storageKey]);
 
   const addItem = (section: keyof CvData, item: Omit<CvItem, "id">) => {
     const newItem: CvItem = {

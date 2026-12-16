@@ -8,7 +8,7 @@ function Navbar({ pageName }: { pageName?: string }) {
   const accountPath = user ? homeFor(user.role) : '/login'
   function logout() {
     for (const storage of [sessionStorage, localStorage]) {
-      for (const key of ['bridgeUser', 'bridgeRole', 'bridgeOwnerId', 'cvText', 'cvReport', 'planId']) storage.removeItem(key)
+      for (const key of ['bridgeUser', 'bridgeRole', 'bridgeOwnerId', 'bridgeFullName', 'cvText', 'cvReport', 'planId']) storage.removeItem(key)
     }
     navigate('/login', { replace: true })
   }
