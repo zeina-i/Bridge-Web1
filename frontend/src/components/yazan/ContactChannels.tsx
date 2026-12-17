@@ -25,7 +25,6 @@ function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
         <div className={panel}>
           <h3 className="flex items-center gap-2 font-semibold"><Icon name="mail" />البريد الإلكتروني</h3>
           <p dir="ltr" className="mt-1 break-all text-right font-mono text-sm text-[#d7baff]">{info.email}</p>
-          <Button text="فتح تطبيق البريد" icon="mail" onClick={() => { window.location.href = `mailto:${info.email}` }} className="mt-3 w-full bg-[#292839]! text-[#e3e0f7]!" />
         </div>
       )}
 
@@ -33,20 +32,12 @@ function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
         <div className={panel}>
           <h3 className="flex items-center gap-2 font-semibold"><Icon name="message" />الدعم الهاتفي والواتساب</h3>
           <p dir="ltr" className="mt-1 text-right font-mono text-sm text-[#ccc3d3]">{info.phone}</p>
-          <div className="mt-3 flex gap-2">
-            {whatsapp && <Button
-              text="واتساب فوري"
-              icon="message"
-              onClick={() => window.open(`https://wa.me/${whatsapp}`, '_blank', 'noopener,noreferrer')}
-              className="flex-1 bg-[#292839]! text-[#75d4e8]!"
-            />}
-            {phone && <Button
-              text="اتصال هاتفي"
-              icon="phone"
-              onClick={() => { window.location.href = `tel:${phone}` }}
-              className="flex-1 bg-[#292839]! text-[#e3e0f7]!"
-            />}
-          </div>
+          {whatsapp && <Button
+            text="واتساب فوري"
+            icon="message"
+            onClick={() => window.open(`https://wa.me/${whatsapp}`, '_blank', 'noopener,noreferrer')}
+            className="mt-3 w-full bg-[#292839]! text-[#75d4e8]!"
+          />}
         </div>
       )}
 
