@@ -238,7 +238,7 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-      {(pathname === '/' || pathname === '/contact') && <Footer />}
+      {(pathname === '/') && <Footer />}
       <BottomNav />
     </div>
   )
