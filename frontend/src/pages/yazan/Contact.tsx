@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import Button from '../../components/shared/Button'
 import ContactChannels, { type ContactInfo } from '../../components/yazan/ContactChannels'
 import ContactForm from '../../components/yazan/ContactForm'
 import Icon from '../../components/shared/Icon'
@@ -8,7 +6,6 @@ import { CONTACT_INFO_API_URL, getRecords, type ApiList } from '../../api/api'
 import { useApiRequest } from '../../hooks/useApiData'
 
 function Contact() {
-  const [openQuestion, setOpenQuestion] = useState<number | null>(null)
   const { data, loading, error } = useApiRequest<ApiList<ContactInfo>>(CONTACT_INFO_API_URL)
   const info = data === undefined ? undefined : getRecords(data)[0] ?? null
   const questions = Array.isArray(info?.faqs) ? info.faqs : []
@@ -33,19 +30,15 @@ function Contact() {
       {questions.length > 0 && (
         <section aria-labelledby="contact-faq" className="flex flex-col gap-3">
           <h2 id="contact-faq" className="flex items-center gap-2 font-semibold"><Icon name="question" />الأسئلة الشائعة السريعة</h2>
-          {questions.map(({ question, answer }, index) => (
-            <div key={question} className="rounded-xl bg-[#1e1e2e]">
-              <Button
-                aria-expanded={openQuestion === index}
-                onClick={() => setOpenQuestion(openQuestion === index ? null : index)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl! bg-transparent! p-4! text-right text-[#e3e0f7]!"
-              >
-                {question}<Icon name="chevron-down" className={openQuestion === index ? 'rotate-180' : ''} />
-              </Button>
-              <p hidden={openQuestion !== index} className="px-4 pb-4 text-sm leading-7 text-[#ccc3d3]">
+          {questions.map(({ question, answer }) => (
+            <details key={question} className="group rounded-xl bg-[#1e1e2e]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl p-4 text-sm font-semibold text-[#e3e0f7] [&::-webkit-details-marker]:hidden">
+                {question}<Icon name="chevron-down" className="group-open:rotate-180" />
+              </summary>
+              <p className="px-4 pb-4 text-sm leading-7 text-[#ccc3d3]">
                 {answer}
               </p>
-            </div>
+            </details>
           ))}
         </section>
       )}

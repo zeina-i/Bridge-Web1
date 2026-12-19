@@ -1,4 +1,3 @@
-import Button from '../shared/Button'
 import Icon from '../shared/Icon'
 import { phoneLink } from './contactLinks'
 
@@ -32,12 +31,12 @@ function ContactChannels({ info }: { info: ContactInfo | null | undefined }) {
         <div className={panel}>
           <h3 className="flex items-center gap-2 font-semibold"><Icon name="message" />الدعم الهاتفي والواتساب</h3>
           <p dir="ltr" className="mt-1 text-right font-mono text-sm text-[#ccc3d3]">{info.phone}</p>
-          {whatsapp && <Button
-            text="واتساب فوري"
-            icon="message"
-            onClick={() => window.open(`https://wa.me/${whatsapp}`, '_blank', 'noopener,noreferrer')}
-            className="mt-3 w-full bg-[#292839]! text-[#75d4e8]!"
-          />}
+          {whatsapp && (
+            <a href={`https://wa.me/${whatsapp}`} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#292839] px-4 py-2 text-sm font-semibold text-[#75d4e8] hover:opacity-90">
+              <Icon name="message" />
+              واتساب فوري
+            </a>
+          )}
         </div>
       )}
 
