@@ -1,15 +1,12 @@
-import { useState } from 'react'
 import Icon from '../shared/Icon'
 import ListingCard from './ListingCard'
 import { jobStatusLabel, type JobListing } from '../shared/listings'
 
-function PostingAge({ createdAt }: { createdAt?: string }) {
-  const [now] = useState(Date.now)
-  const postedAt = createdAt ? Date.parse(createdAt) : NaN
-  if (Number.isNaN(postedAt)) return null
-  const daysAgo = Math.max(0, Math.floor((now - postedAt) / 86_400_000))
-  const age = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' }).format(-daysAgo, 'day')
-  return <time dateTime={createdAt} className="inline-flex items-center gap-2 text-xs"><Icon name="history" size={16} />أُضيفت {age}</time>
+function PostingDate({ createdAt }: { createdAt?: string }) {
+  if (!createdAt) return null
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return null
+  return <time dateTime={createdAt} className="inline-flex items-center gap-2 text-xs"><Icon name="history" size={16} />تاريخ النشر: {date.toLocaleDateString('ar')}</time>
 }
 
 function JobListingCard({ job }: { job: JobListing }) {
@@ -23,7 +20,7 @@ function JobListingCard({ job }: { job: JobListing }) {
       { text: job.arrangement, color: 'text-[#ccc3d3]', icon: 'clock' },
       { text: job.pay, color: 'text-[#ffafd7]', icon: 'payment' },
     ]}
-    footer={<PostingAge createdAt={job.createdAt} />}
+    footer={<PostingDate createdAt={job.createdAt} />}
     buttonText="تفاصيل الوظيفة" to={`/jobs/${encodeURIComponent(job.id)}`}
   />
 }

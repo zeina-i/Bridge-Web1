@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react'
 import { getDataFromServer } from '../api/api'
 
-export function useApiRequest<T>(url: string, refreshOnFocus = false) {
+export function useApiRequest<T>(url: string) {
   const [data, setData] = useState<T | null>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    let request: AbortController | undefined
+    const controller = new AbortController()
 
     async function loadData() {
-      request?.abort()
-      const controller = new AbortController()
-      request = controller
       setLoading(true)
       setError(false)
       setData(undefined)
@@ -24,12 +21,8 @@ export function useApiRequest<T>(url: string, refreshOnFocus = false) {
     }
 
     void loadData()
-    if (refreshOnFocus) window.addEventListener('focus', loadData)
-    return () => {
-      request?.abort()
-      window.removeEventListener('focus', loadData)
-    }
-  }, [url, refreshOnFocus])
+    return () => controller.abort()
+  }, [url])
 
   return { data, loading, error, setData }
 }

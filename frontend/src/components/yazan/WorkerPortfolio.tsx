@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import Button from '../shared/Button'
 import Icon from '../shared/Icon'
 
 type Project = { title: string; category?: string; image?: string }
@@ -26,16 +24,12 @@ export type Worker = {
 }
 
 function WorkerPortfolio({ projects = [], reviews = [] }: Pick<Worker, 'projects' | 'reviews'>) {
-  const [showAll, setShowAll] = useState(false)
   return (
     <>
       {projects.length > 0 && <section className="rounded-xl bg-[#1e1e2e] p-4">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold"><Icon name="portfolio" />نماذج مشاريع منجزة</h2>
-          {projects.length > 4 && <Button text={showAll ? 'عرض أقل' : 'عرض الكل'} onClick={() => setShowAll(!showAll)} className="bg-transparent! p-0! text-xs! text-[#75d4e8]!" />}
-        </div>
+        <h2 className="mb-4 flex items-center gap-2 font-semibold"><Icon name="portfolio" />نماذج مشاريع منجزة</h2>
         <div className="grid grid-cols-2 gap-2">
-          {(showAll ? projects : projects.slice(0, 4)).map((project, index) => (
+          {projects.map((project, index) => (
             <article key={index} className="overflow-hidden rounded-lg bg-[#1a1a2a]">
               {project.image && <img src={project.image} alt={project.title} loading="lazy" className="aspect-[3/2] w-full object-cover" />}
               <div className="p-3"><p className="text-xs text-[#75d4e8]">{project.category}</p><h3 className="mt-1 text-sm font-semibold">{project.title}</h3></div>

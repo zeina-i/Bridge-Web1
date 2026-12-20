@@ -24,7 +24,7 @@ function Browse() {
   const activeTab = params.get('tab') === 'workers' ? 'workers' : 'jobs'
   const isJob = activeTab === 'jobs'
   const title = isJob ? 'تصفح الوظائف' : 'الحرفيون والمهنيون'
-  const { data, loading, error, setData } = useApiRequest<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL, true)
+  const { data, loading, error, setData } = useApiRequest<ApiList<JobListing>>(isJob ? JOBS_API_URL : WORKERS_API_URL)
   const [showWorkerForm, setShowWorkerForm] = useState(params.get('post') === '1')
   const role = getSession()?.role
   const canPost = isJob ? role === 'employer' : role === 'student'

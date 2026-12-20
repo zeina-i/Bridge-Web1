@@ -34,7 +34,6 @@ import { useJobs, useApplicants } from './hooks/useJisrData'
 import { getStats } from './utils/format'
 import { makeActivities } from './utils/activities'
 import type {
-  ApplicantChange,
   ApplicantFilters,
   Job,
   JobDraft,
@@ -44,61 +43,6 @@ import type {
 import { accountPath, getSession, loginPath, type UserRole } from './utils/session'
 
 const emptyFilters: ApplicantFilters = { jobId: '', status: '', applicantId: '', search: '' }
-
-const legacyPages: Record<string, string> = {
-  landing: '/',
-  category: '/categories',
-  categories: '/categories',
-  advanced: '/search',
-  'advanced-search': '/search',
-  dashboard: '/account',
-  cvbuilder: '/account/cv',
-  editprofile: '/account/edit',
-  portfolio: '/account/portfolio',
-  browse: '/browse',
-  contact: '/contact',
-  login: '/login',
-  register: '/login',
-  aicoach: '/ai-coach',
-  targetcareer: '/career-goal',
-  skillanalysis: '/skill-analysis',
-}
-
-function HomePage() {
-  const { search } = useLocation()
-  const params = new URLSearchParams(search || (window.location.hash ? '' : window.location.search))
-  const page = params.get('page') ?? ''
-  const legacyPath = Object.hasOwn(legacyPages, page) ? legacyPages[page] : undefined
-
-  if (legacyPath && legacyPath !== '/' && legacyPath !== '/browse')
-    return <Navigate to={legacyPath} replace />
-
-  const jobId = params.get('job')
-  const workerId = params.get('worker')
-
-  if (workerId)
-    return (
-      <Navigate
-        to={`/workers/${encodeURIComponent(workerId)}`}
-        replace
-      />
-    )
-
-  if (jobId)
-    return (
-      <Navigate
-        to={`/jobs/${encodeURIComponent(jobId)}`}
-        replace
-      />
-    )
-
-  if (params.get('tab') === 'workers')
-    return <Navigate to="/browse?tab=workers" replace />
-
-  if (legacyPath === '/browse') return <Navigate to="/browse" replace />
-
-  return <LandingPage />
-}
 
 function JobRoute() {
   const { jobId = '' } = useParams()
@@ -126,9 +70,6 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
   const applicantsData = useApplicants(jobs)
   const applicants = applicantsData.applicants
 
-  const activities = makeActivities(jobs, applicants)
-  const stats = getStats(jobs, applicants)
-
   function handleSelect(selection: Selection) {
     setFilters({
       jobId: selection.jobId || '',
@@ -146,25 +87,18 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
     onSuccess(newJob)
   }
 
-  async function handleUpdate(applicantId: string, changes: ApplicantChange) {
-    await applicantsData.changeStatus(applicantId, changes)
-  }
-
   const loading = jobsData.loading || applicantsData.loading
-  let error = ''
-  if (jobsData.error) {
-    error = jobsData.error
-  }
-  if (applicantsData.error) {
-    error = applicantsData.error
-  }
+  const error = applicantsData.error || jobsData.error || ''
+  const isDashboard = page === '/dashboard'
+  let content
 
-  if (page === "/dashboard") return (
-    <div className="yara-portal flex flex-1 flex-col min-h-0!">
+  if (isDashboard) {
+    const stats = getStats(jobs, applicants)
+    content = (
       <CompanyDashboard
         jobs={jobs}
         applicants={applicants}
-        activities={activities}
+        activities={makeActivities(jobs, applicants)}
         activeJobs={stats.activeJobs}
         totalApplicants={stats.totalApplicants}
         underReview={stats.underReview}
@@ -172,26 +106,28 @@ function EmployerPages({ ownerId, page }: { ownerId: string; page: string }) {
         loading={loading}
         error={error}
         onSelect={handleSelect}
-        onUpdate={handleUpdate}
+        onUpdate={applicantsData.changeStatus}
       />
-    </div>
-  )
-  if (page === "/post-job") return (
-    <div className="yara-portal flex flex-1 flex-col">
-      <PostJob onPublish={handlePublish} onSelect={handleSelect} />
-    </div>
-  )
-  return (
-    <div className="yara-portal flex flex-1 flex-col">
+    )
+  } else if (page === '/post-job') {
+    content = <PostJob onPublish={handlePublish} onSelect={handleSelect} />
+  } else {
+    content = (
       <ApplicantsPage
         jobs={jobs}
         applicants={applicants}
-        onUpdate={handleUpdate}
+        onUpdate={applicantsData.changeStatus}
         filters={filters}
         onFiltersChange={setFilters}
         loading={loading}
         error={error}
       />
+    )
+  }
+
+  return (
+    <div className={`yara-portal flex flex-1 flex-col ${isDashboard ? 'min-h-0!' : ''}`}>
+      {content}
     </div>
   )
 }
@@ -200,6 +136,7 @@ function AppRoutes() {
   const { pathname, search } = useLocation()
   const user = getSession()
   const accountKey = user?.ownerId || user?.identifier
+  const ownerId = user?.ownerId ?? ''
   const [, refreshSession] = useState(0)
   useEffect(() => {
     function refresh(event: StorageEvent) {
@@ -215,7 +152,7 @@ function AppRoutes() {
       <Navbar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginRegister />} />
           <Route path="/categories" element={<CategorySelection />} />
           <Route path="/search" element={<AdvancedSearch key={search} />} />
@@ -233,7 +170,9 @@ function AppRoutes() {
             <Route path="/account/portfolio" element={<Portfolio key={accountKey} />} />
           </Route>
           <Route element={<RequireRole role="employer" />}>
-            {['/dashboard', '/post-job', '/applicants'].map(path => <Route key={path} path={path} element={<EmployerPages key={user?.ownerId} ownerId={user?.ownerId ?? ''} page={path} />} />)}
+            <Route path="/dashboard" element={<EmployerPages key={ownerId} ownerId={ownerId} page="/dashboard" />} />
+            <Route path="/post-job" element={<EmployerPages key={ownerId} ownerId={ownerId} page="/post-job" />} />
+            <Route path="/applicants" element={<EmployerPages key={ownerId} ownerId={ownerId} page="/applicants" />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
