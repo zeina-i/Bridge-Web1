@@ -21,42 +21,41 @@ export default function JobApplicationForm({ jobId }: { jobId: string }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (sending || submitted) return
-    if (getSession()?.role !== 'student') { setError('سجّل الدخول بحساب باحث عن عمل للمتابعة.'); return }
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const name = String(data.get('name') ?? '').trim()
-    const portfolio = String(data.get('portfolio') ?? '').trim()
-    setError('')
-    if (!name || (portfolio && !/^https?:\/\//i.test(portfolio))) {
+    if (getSession()?.role !== 'student') return setError('سجّل الدخول بحساب باحث عن عمل للمتابعة.')
+
+    const data = new FormData(event.currentTarget)
+    const readField = (field: string) => String(data.get(field) ?? '').trim()
+    const name = readField('name')
+    const portfolio = readField('portfolio')
+    const link = portfolio.toLowerCase()
+    const validPortfolio = !link || link.startsWith('https://') || link.startsWith('http://')
+    if (!name || !validPortfolio) {
       setError('أدخل اسمك، واستخدم رابطًا يبدأ بـ https:// أو http:// إذا أضفت رابطًا.')
       return
     }
+
+    setError('')
     setSending(true)
-    try {
-      const saved = await postListing(APPLICANTS_API_URL, {
-        jobId, name, portfolio,
-        email: String(data.get('email') ?? '').trim(),
-        message: String(data.get('message') ?? '').trim(),
-        skills: textList(String(data.get('skills') ?? '')),
-        status: 'pending',
-        appliedAt: new Date().toISOString(),
-        specialty: '',
-        qualification: '',
-        university: '',
-        experience: '',
-        match: null,
-        interviewAt: null,
-        statusEvents: [],
-      })
-      if (!saved?.id) throw new Error('Application was not saved')
-      window.dispatchEvent(new Event('applications-updated'))
-      form.reset()
-      setSubmitted(true)
-    } catch {
-      setError('تعذّر إرسال الطلب. حاول مرة أخرى.')
-    } finally {
-      setSending(false)
-    }
+    const saved = await postListing(APPLICANTS_API_URL, {
+      jobId, name, portfolio,
+      email: readField('email'),
+      message: readField('message'),
+      skills: textList(readField('skills')),
+      status: 'pending',
+      appliedAt: new Date().toISOString(),
+      specialty: '',
+      qualification: '',
+      university: '',
+      experience: '',
+      match: null,
+      interviewAt: null,
+      statusEvents: [],
+    }).catch(() => null)
+    setSending(false)
+
+    if (!saved?.id) return setError('تعذّر إرسال الطلب. حاول مرة أخرى.')
+    window.dispatchEvent(new Event('applications-updated'))
+    setSubmitted(true)
   }
 
   return (
